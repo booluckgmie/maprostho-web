@@ -13,11 +13,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(RolePermissionSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Demo data is for LOCAL development only. Never seed fake people into production.
+        if (! app()->environment('local', 'testing')) {
+            return;
+        }
+
+        $this->call(DemoSeeder::class);
     }
 }

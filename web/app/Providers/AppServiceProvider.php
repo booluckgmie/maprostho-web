@@ -19,6 +19,36 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // One central authorisation rule for the admin resources. Filament asks the Gate
+        // (viewAny/view/create/update/delete/...) for each model; we answer from role permissions.
+        // Anything not listed here falls through to normal Laravel authorisation.
+        $areas = [
+            \App\Models\User::class => 'members',
+            \App\Models\MemberProfile::class => 'members',
+            \App\Models\Payment::class => 'payments',
+            \App\Models\PaymentReceipt::class => 'payments',
+            \App\Models\Registration::class => 'registrations',
+            \App\Models\Conference::class => 'conferences',
+            \App\Models\FeeCategory::class => 'conferences',
+            \App\Models\Post::class => 'content',
+            \App\Models\Event::class => 'content',
+        ];
+
+        \Illuminate\Support\Facades\Gate::before(function ($user, string $ability, array $arguments) use ($areas) {
+            $subject = $arguments[0] ?? null;
+            $class = is_object($subject) ? $subject::class : $subject;
+
+            if (! is_string($class) || ! isset($areas[$class])) {
+                return null;
+            }
+
+            if ($user->hasRole('super_admin')) {
+                return true;
+            }
+
+            $read = ['viewAny', 'view'];
+
+            return $user->can($areas[$class].(in_array($ability, $read, true) ? '.view' : '.manage'));
+        });
     }
 }
