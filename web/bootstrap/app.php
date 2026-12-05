@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Billplz posts server-to-server (no CSRF token); authenticity comes from the X-Signature check.
         $middleware->validateCsrfTokens(except: [
             'webhooks/billplz', 'auth/callback.php', 'admin/callback.php', 'agm2025/callback.php',
+            'api/check_membership.php', // called server-to-server / cross-site by the conference site
         ]);
         $middleware->web(append: [
             HandleInertiaRequests::class,

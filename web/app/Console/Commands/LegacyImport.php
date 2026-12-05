@@ -27,6 +27,9 @@ class LegacyImport extends Command
 
         $this->table(['what', 'count'], collect($result['counts'])->map(fn ($n, $k) => [$k, $n])->values()->all());
 
+        $this->line('Raw legacy status values (check each one is mapped; anything unknown becomes "pending"):');
+        $this->table(['legacy status', 'members'], collect($result['statuses'])->map(fn ($n, $k) => [$k, $n])->values()->all());
+
         foreach ($result['problems'] as $problem) {
             $this->warn($problem); // ids and reasons only, no personal data
         }

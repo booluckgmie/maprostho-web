@@ -20,7 +20,7 @@ Route::get('conferences', [PublicPageController::class, 'conferences'])->name('c
 
 // Legacy API used by the conference site: identical path, hardened behaviour.
 Route::match(['get', 'post'], 'api/check_membership.php', MembershipCheckController::class)
-    ->middleware('throttle:20,1')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+    ->middleware('throttle:20,1'); // CSRF-exempt via validateCsrfTokens(except:) in bootstrap/app.php
 
 // Legacy URLs -> new URLs (301). See docs/route-parity.md.
 foreach ([

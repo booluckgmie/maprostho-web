@@ -37,10 +37,13 @@ class UserForm
                     ])
                     ->required()
                     ->default('pending'),
+                // Only a super_admin may grant or change roles (stops privilege escalation via this form).
                 Select::make('roles')
                     ->relationship('roles', 'name')
                     ->multiple()
-                    ->preload(),
+                    ->preload()
+                    ->visible(fn () => auth()->user()?->hasRole('super_admin') ?? false)
+                    ->dehydrated(fn () => auth()->user()?->hasRole('super_admin') ?? false),
                 DateTimePicker::make('last_login_at'),
                 TextInput::make('last_login_ip'),
                 TextInput::make('failed_login_count')

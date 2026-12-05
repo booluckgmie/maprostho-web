@@ -30,6 +30,8 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: composer install --no-dev --optimize-autoloader --no-interaction
       - run: npm ci && npm run build
+      # Do NOT upload node_modules (tens of thousands of files; the host has an 80k inode quota) or tests.
+      - run: rm -rf node_modules tests resources/js .git
       # Upload the app (NOT .env, NOT storage/, NOT node_modules) to the folder OUTSIDE public_html.
       # The staging subdomain's document root must point at <APP_DIR>/public.
       - name: Upload via SFTP

@@ -33,6 +33,9 @@ final class LegacyImporter
     /** @var list<string> */
     public array $problems = [];
 
+    /** @var array<string, int> raw legacy status value => number of members */
+    public array $statusCounts = [];
+
     public function __construct(
         private readonly string $connection = 'legacy_vanilla',
         private readonly ?string $burnedPassword = null,
@@ -51,7 +54,7 @@ final class LegacyImporter
             throw $e;
         }
 
-        return ['counts' => $this->counts, 'problems' => $this->problems];
+        return ['counts' => $this->counts, 'problems' => $this->problems, 'statuses' => $this->statusCounts];
     }
 
     private function importUsers(): void
@@ -61,7 +64,9 @@ final class LegacyImporter
 
         foreach (DB::connection($this->connection)->table('user')->orderBy('id')->cursor() as $row) {
             $email = Str::lower(trim((string) $row->email));
-            $nric = $row->ic ? preg_replace('/\D+/', '', (string) $row->ic) : null;
+            // Keep the value as entered (may be a passport such as A1234567); the model derives the blind index.
+            $nric = filled(trim((string) $row->ic)) ? trim((string) $row->ic) : null;
+            $nricKey = $nric !== null ? PiiIndex::normalize($nric) : null;
 
             if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $this->skip($row->id, 'invalid email');
@@ -71,12 +76,15 @@ final class LegacyImporter
                 $this->skip($row->id, 'duplicate email');
                 continue;
             }
-            if ($nric && (isset($seenNric[$nric]) || $this->nricTaken($nric, $row->id))) {
+            if ($nricKey && (isset($seenNric[$nricKey]) || $this->nricTaken($nricKey, $row->id))) {
                 $this->skip($row->id, 'duplicate NRIC');
                 continue;
             }
             $seenEmails[$email] = true;
-            $nric && $seenNric[$nric] = true;
+            $nricKey && $seenNric[$nricKey] = true;
+            // Distinct raw status values (not personal data) so unmapped ones are visible in the dry run.
+            $statusKey = Str::lower(trim((string) $row->status)) ?: '(empty)';
+            $this->statusCounts[$statusKey] = ($this->statusCounts[$statusKey] ?? 0) + 1;
 
             $usable = $this->looksLikeBcrypt($row->password)
                 && ! ($this->burnedPassword && Hash::check($this->burnedPassword, $row->password));

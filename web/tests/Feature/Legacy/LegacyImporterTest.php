@@ -55,8 +55,25 @@ test('dry run reports but writes nothing; commit writes', function () {
         ->and($user->must_reset_password)->toBeFalse()
         ->and(Hash::check('x-real-password', $user->password))->toBeTrue() // legacy bcrypt still works
         ->and($user->profile->postcode)->toBe('05150')
-        ->and($user->profile->nric)->toBe('900101145678')
+        ->and($user->profile->nric)->toBe('900101-14-5678') // kept as entered, not stripped
         ->and($user->memberships()->count())->toBe(1);
+});
+
+test('passport numbers keep their letters and are found by the membership check', function () {
+    legacyUser(['id' => 1, 'ic' => 'A1234567']);
+    (new LegacyImporter('legacy_vanilla'))->run(commit: true);
+
+    expect(User::first()->profile->nric)->toBe('A1234567');
+    $this->postJson('/api/check_membership.php', ['ic' => 'a-1234567'])->assertJson(['found' => true]);
+});
+
+test('the dry run lists raw legacy status values so unmapped ones are visible', function () {
+    legacyUser(['id' => 1, 'status' => 'Active']);
+    legacyUser(['id' => 2, 'email' => 'b@example.test', 'ic' => '850505-10-1111', 'status' => 'Weird']);
+
+    $r = (new LegacyImporter('legacy_vanilla'))->run(commit: false);
+
+    expect($r['statuses'])->toBe(['active' => 1, 'weird' => 1]);
 });
 
 test('re-running the import does not duplicate', function () {

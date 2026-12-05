@@ -4,11 +4,11 @@ Last updated: 2026-12-06. Append to this file after every step.
 
 # MORNING REPORT (written overnight 2026-12-06)
 
-**Short version:** the new Laravel + Vue (Inertia) app exists on the local `develop` branch and runs on your PC with fake data. 58 automated tests pass. Nothing was pushed, and nothing on the cPanel server was touched overnight (the only server change, earlier, was disabling `forgotpassword.php`). No real member data was read or used. All test and demo data is synthetic.
+**Short version:** the new Laravel + Vue (Inertia) app exists on the local `develop` branch and runs on your PC with fake data. 63 automated tests pass. Nothing was pushed, and nothing on the cPanel server was touched overnight (the only server change, earlier, was disabling `forgotpassword.php`). No real member data was read or used. All test and demo data is synthetic.
 
 ## How to see it
 1. Open a terminal in `D:\WebDev\MAP\new-setup\web` and run `composer run dev`. Open http://localhost:8000.
-2. Fake data is already loaded in the local SQLite file. To reload it: `php artisan migrate:fresh --seed`.
+2. Fake data is already loaded in the local SQLite file. To reload it: `php artisan migrate:fresh --seed`. Demo data only seeds when `SEED_DEMO_DATA=true` is in `.env` (set in your local `.env`, `false` in `.env.example`). Never set it on staging or production, because it creates staff accounts with the password `password`.
 3. Public site: home, about, membership, news, events, conferences, MAP CARE, contact, login, register.
 4. Admin panel: http://localhost:8000/admin/login. Demo staff accounts are `super_admin@demo.test`, `admin@demo.test`, `membership_officer@demo.test`, `treasurer@demo.test`, `editor@demo.test`, all with password `password`. These exist only in the local demo seed (they are never seeded outside `local`/`testing`). The first login forces you to set up an authenticator app (2FA), by design.
 5. Try the roles: the editor cannot see members; the treasurer sees masked NRIC/phone; the membership officer can reveal them, and each reveal is written to the audit log.
@@ -17,7 +17,7 @@ Last updated: 2026-12-06. Append to this file after every step.
 - **Secure data model** (docs/data-model.md): NRIC, phone and address are encrypted in the database; NRIC has a keyed hash so duplicates and lookups work without storing it in plain text; money is stored as whole cents; payments are linked to what they pay for; the audit log is append-only in the app.
 - **Admin panel** (Filament): mandatory 2FA with recovery codes, only active staff roles can enter, per-area permissions, masked personal data in lists and forms, audited reveal.
 - **Member sign-in**: new accounts start `pending` until approved; consent is recorded at registration; 5 wrong passwords lock the account for 15 minutes; 12-character minimum password; same error for unknown e-mail and wrong password.
-- **Billplz payments**: callback checks the signature, is safe to receive twice, rejects an amount mismatch, and works at the old URLs (`/auth/callback.php`, `/admin/callback.php`, `/agm2025/callback.php`) as real routes. The signature rule was checked against Billplz's own published example, and it caught a sorting mistake in my first reading of the docs. Sandbox or live is set by `.env`.
+- **Billplz payments**: callback checks the signature, is safe to receive twice, rejects an amount mismatch, and the old URLs (`/auth/callback.php`, `/admin/callback.php`, `/agm2025/callback.php`) are real routes that reach the same handler. The signature is checked on the raw request body. **Caveat:** bills created on the old site before cutover are not in the new `payments` table (payments are not imported yet), so their callbacks get a 200 "unknown" and are only written to the log (`billplz.unknown_bill`). Keep the old site's callback running until all old bills are settled, or import payments first. The signature rule was checked against Billplz's own published example, and it caught a sorting mistake in my first reading of the docs. Sandbox or live is set by `.env`.
 - **Public pages** ported from the old site's static text, responsive, plus 301 redirects from the old `.php` addresses. The full list is in `docs/route-parity.md`.
 - **`/api/check_membership.php`** keeps its path and JSON keys (see assumptions for what changed).
 - **Legacy importer** (`php artisan legacy:import`): dry run by default, add `--commit` to write. Skips and reports duplicate e-mails and NRICs without printing personal data. Safe to re-run. Accounts whose password still matches the old exposed temp password get a random password and must reset.
@@ -31,7 +31,7 @@ Last updated: 2026-12-06. Append to this file after every step.
 - No privacy notice page yet: the register form links to `/privacy`, which currently 404s. MAP must supply the wording.
 - Not tested against MySQL. Tests use SQLite; run the migrations once on a MySQL instance before trusting them.
 - Playwright screenshots were not taken.
-- The deploy workflow is untested (it needs your secrets and the staging folder). Uploading `web/*` includes `tests/` and similar; tighten that before relying on it.
+- The deploy workflow is untested (it needs your secrets and the staging folder). It deletes `node_modules`, `tests` and the Vue sources before uploading (the host has an 80,000-file quota and 36,000 are already used), but it has never been run, so watch the first run.
 
 ## Assumptions I made (please confirm or correct)
 1. Roles: `super_admin`, `admin`, `membership_officer`, `treasurer`, `editor`, `member`. Only membership officers can reveal NRIC/phone (plus admins). Treasurer cannot.
@@ -43,6 +43,10 @@ Last updated: 2026-12-06. Append to this file after every step.
 7. `/gallery.php`, `/newsletter2026.php`, `/webinar_haleon.php` redirect to listing pages for now.
 8. Retention, consent wording and the privacy notice version (`2026-draft`) are placeholders.
 9. Staging uses PHP 8.3 and a document root pointing at the app's `public/` folder, kept outside `public_html`.
+10. `check_membership.php` now returns the new status values (`active`, `pending`, `suspended`, `lapsed`) and reports "not found" for a user with no membership row. Either could break the conference site that calls it; check what it expects.
+11. The legacy `roles` table is not imported, so after import there are **no staff accounts**. Create the first `super_admin` by hand (`php artisan tinker`) and then add others in the admin panel. Only a `super_admin` can grant roles or edit staff accounts.
+12. NRIC and passport numbers are stored as typed (a passport like `A1234567` keeps its letters); lookups ignore dashes, spaces and case.
+13. Run `php artisan legacy:import` (dry run) first: it prints a count of each raw legacy status value. Anything not mapped becomes `pending`, so check that table before using `--commit`.
 
 ## What you need to do (in this order)
 1. In VS Code: review the local `develop` branch and use **Publish Branch** (the saved Git login is the wrong account, `myketapang`; switch to `booluckgmie` first). I did not push anything.
@@ -50,7 +54,7 @@ Last updated: 2026-12-06. Append to this file after every step.
 3. In cPanel: create database `maprosth_app` and **three** MySQL users: app (data read/write), migrator (schema changes), legacy_ro (SELECT only on the old databases). cPanel cannot restrict per-table, so keep the roles separate.
 4. In cPanel: create a staging subdomain whose document root is the app's `public/` folder, outside `public_html`.
 5. In GitHub: add Actions secrets `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD`, `SFTP_APP_DIR`. Type the password yourself; never paste it into chat.
-6. On the server `.env`: set `APP_KEY` (`php artisan key:generate`), `PII_INDEX_KEY` (32+ random characters; **back it up separately, because without it encrypted data and NRIC lookups cannot be recovered**), the app DB credentials, mail settings and Billplz sandbox keys.
+6. On the server `.env`: set `APP_ENV=production`, `APP_DEBUG=false`, `SEED_DEMO_DATA=false`, `APP_KEY` (`php artisan key:generate`), `PII_INDEX_KEY` (32+ random characters), the app DB credentials, mail settings and Billplz sandbox keys. **Back up BOTH `APP_KEY` and `PII_INDEX_KEY` somewhere separate from the server.** `APP_KEY` decrypts every NRIC, phone and address in the database: if it is lost or regenerated after real data is in, that data is unrecoverable. `PII_INDEX_KEY` is needed for NRIC lookups and duplicate checks. Never run `key:generate` again once real data exists. Never copy your local `.env` to the server.
 7. **Decide about the exposed temp password on the LIVE site.** Old accounts may still use it. Forgot-password is disabled, but anyone who knows that password can still log in as those members. Options: force a reset for all matching accounts on live now, or accept the risk until cutover. I did not change live.
 8. Housekeeping: delete the cPanel-generated SSH key (it was pasted in chat) and the local key files in `C:\Users\User\.ssh` (`maprostho`, `maprostho_rsa`, `maprostho_cpanel`). Move the raw DB dumps out of the project folder to `D:\WebDev\MAP\backups\`. Rotate DB, SMTP and Billplz credentials after cutover.
 9. MAP decisions: retention periods, consent and privacy notice wording, who gets which role, and whether NRIC is truly needed for every member.

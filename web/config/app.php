@@ -136,6 +136,9 @@ return [
 
     'pii_index_key' => env('PII_INDEX_KEY'),
 
+    // Opt-in only, for a developer's local machine. See DatabaseSeeder.
+    'seed_demo_data' => (bool) env('SEED_DEMO_DATA', false),
+
     // Version of the privacy notice users consent to. Bump when the wording changes materially.
     'privacy_policy_version' => env('PRIVACY_POLICY_VERSION', '2026-draft'),
 

@@ -34,6 +34,34 @@ test('editor cannot see member records', function () {
         ->and($editor->can('viewAny', Post::class))->toBeTrue();
 });
 
+test('a membership officer cannot escalate to super_admin or modify staff accounts', function () {
+    $officer = staff('membership_officer');
+    $member = User::factory()->create()->assignRole('member');
+
+    // cannot touch staff accounts at all (including their own)
+    expect($officer->can('update', $officer))->toBeFalse()
+        ->and($officer->can('forceDelete', staff('admin')))->toBeFalse()
+        ->and($officer->can('update', $member))->toBeTrue();
+
+    // cannot grant a role through the edit form, even by submitting the field anyway
+    $this->actingAs($officer);
+    Livewire::test(\App\Filament\Resources\Users\Pages\EditUser::class, ['record' => $member->getKey()])
+        ->set('data.roles', [\Spatie\Permission\Models\Role::findByName('super_admin')->id])
+        ->call('save');
+
+    expect($member->fresh()->hasRole('super_admin'))->toBeFalse();
+});
+
+test('revealing on the edit form is audited too', function () {
+    $profile = MemberProfile::factory()->create(['nric' => '900101-14-5678']);
+
+    $this->actingAs(staff('membership_officer'));
+    Livewire::test(\App\Filament\Resources\MemberProfiles\Pages\EditMemberProfile::class, ['record' => $profile->getRouteKey()])
+        ->assertFormSet(['nric' => '900101-14-5678']);
+
+    expect(AuditLog::where('action', 'pii.revealed')->count())->toBeGreaterThan(0);
+});
+
 test('nric is masked without reveal-pii and reveal is audited with it', function () {
     $profile = MemberProfile::factory()->create(['nric' => '900101-14-5678']);
 

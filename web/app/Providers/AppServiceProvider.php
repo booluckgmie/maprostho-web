@@ -52,6 +52,15 @@ class AppServiceProvider extends ServiceProvider
 
             $read = ['viewAny', 'view'];
 
+            // Privilege-escalation guard: only a super_admin may modify, delete or restore staff accounts
+            // (anyone holding a staff role), even if they hold members.manage.
+            if ($subject instanceof \App\Models\User
+                && ! in_array($ability, $read, true)
+                && $ability !== 'create'
+                && $subject->hasAnyRole(\App\Models\User::STAFF_ROLES)) {
+                return false;
+            }
+
             return $user->can($areas[$class].(in_array($ability, $read, true) ? '.view' : '.manage'));
         });
     }

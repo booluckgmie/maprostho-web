@@ -25,6 +25,12 @@ final class PiiField
         return TextInput::make($name)
             ->label($label)
             ->formatStateUsing(fn ($state) => self::canReveal() ? $state : PiiIndex::mask($state))
+            // Showing the real value on an edit form is a reveal too: audit it (field name only).
+            ->afterStateHydrated(function ($state, $record) use ($name) {
+                if ($record && filled($state) && self::canReveal()) {
+                    AuditLog::record('pii.revealed', $record, [$name]);
+                }
+            })
             ->disabled(fn () => ! self::canReveal())
             ->dehydrated(fn () => self::canReveal());
     }

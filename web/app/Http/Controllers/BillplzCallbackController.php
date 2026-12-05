@@ -17,7 +17,14 @@ class BillplzCallbackController extends Controller
 {
     public function __invoke(Request $request)
     {
-        $data = $request->post();
+        // Verify against the RAW body. $request->post() has already been through Laravel's TrimStrings /
+        // ConvertEmptyStringsToNull, which would change values (e.g. a name with trailing space) and break the signature.
+        $raw = (string) $request->getContent();
+        if ($raw !== '') {
+            parse_str($raw, $data);
+        } else {
+            $data = $request->post();
+        }
 
         if (! BillplzSignature::verify($data, $data['x_signature'] ?? null, (string) config('services.billplz.x_signature_key'))) {
             return response('invalid signature', 403);
@@ -30,6 +37,9 @@ class BillplzCallbackController extends Controller
             $payment = Payment::where('provider_bill_id', $billId)->lockForUpdate()->first();
 
             if (! $payment) {
+                // Genuine signed callback for a bill we have no record of (e.g. created before cutover).
+                \Illuminate\Support\Facades\Log::warning('billplz.unknown_bill', ['bill_id' => $billId, 'paid' => $paid]);
+
                 return 'unknown';
             }
             if ($payment->isPaid()) {
