@@ -123,4 +123,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | PII blind-index key
+    |--------------------------------------------------------------------------
+    |
+    | HMAC key used to build searchable hashes of NRIC/passport numbers. Keep it
+    | separate from APP_KEY and back it up separately: losing it means existing
+    | hashes can no longer be matched (the encrypted values stay readable).
+    |
+    */
+
+    'pii_index_key' => env('PII_INDEX_KEY'),
+
 ];
