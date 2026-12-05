@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -41,13 +42,47 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        $account = User::where('email', Str::lower($this->string('email')))->first();
+
+        // Per-account lockout (in addition to the per-IP rate limit): 5 bad passwords => 15 min lock.
+        if ($account?->isLocked()) {
+            throw ValidationException::withMessages(['email' => 'This account is temporarily locked. Try again later.']);
+        }
+
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
+            if ($account) {
+                $account->increment('failed_login_count');
+                if ($account->failed_login_count >= 5) {
+                    $account->forceFill(['locked_until' => now()->addMinutes(15), 'failed_login_count' => 0])->save();
+                }
+            }
+
+            // Same message for unknown e-mail and wrong password (no account enumeration).
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
         }
+
+        // Correct password, but the account may still not be allowed in.
+        $user = Auth::user();
+        $blocked = match (true) {
+            $user->must_reset_password => 'For security you must reset your password before signing in. Use "Forgot password".',
+            ! $user->isActive() => 'Your account is not active yet. Membership accounts are approved by the MAP secretariat.',
+            default => null,
+        };
+        if ($blocked) {
+            Auth::logout();
+            throw ValidationException::withMessages(['email' => $blocked]);
+        }
+
+        $user->forceFill([
+            'failed_login_count' => 0,
+            'locked_until' => null,
+            'last_login_at' => now(),
+            'last_login_ip' => $this->ip(),
+        ])->save();
 
         RateLimiter::clear($this->throttleKey());
     }

@@ -49,6 +49,10 @@ class NewPasswordController extends Controller
                 $user->forceFill([
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
+                    // A completed e-mail reset proves mailbox ownership: clear the legacy-password flag and any lockout.
+                    'must_reset_password' => false,
+                    'failed_login_count' => 0,
+                    'locked_until' => null,
                 ])->save();
 
                 event(new PasswordReset($user));

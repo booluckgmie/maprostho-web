@@ -136,4 +136,7 @@ return [
 
     'pii_index_key' => env('PII_INDEX_KEY'),
 
+    // Version of the privacy notice users consent to. Bump when the wording changes materially.
+    'privacy_policy_version' => env('PRIVACY_POLICY_VERSION', '2026-draft'),
+
 ];

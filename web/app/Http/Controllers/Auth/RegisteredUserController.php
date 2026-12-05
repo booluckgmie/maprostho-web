@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Consent;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -34,18 +35,26 @@ class RegisteredUserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            // PDPA: explicit, recorded consent is required before any personal data is stored.
+            'consent' => ['accepted'],
         ]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+        ]); // status defaults to 'pending': a MAP officer approves the account
+
+        Consent::create([
+            'user_id' => $user->id,
+            'purpose' => 'membership',
+            'policy_version' => config('app.privacy_policy_version'),
+            'granted_at' => now(),
+            'ip' => $request->ip(),
         ]);
 
         event(new Registered($user));
 
-        Auth::login($user);
-
-        return to_route('dashboard');
+        return to_route('login')->with('status', 'Registration received. A MAP officer will approve your account; you will be able to sign in after that.');
     }
 }
