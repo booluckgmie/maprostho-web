@@ -13,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Billplz posts server-to-server (no CSRF token); authenticity comes from the X-Signature check.
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/billplz', 'auth/callback.php', 'admin/callback.php', 'agm2025/callback.php',
+        ]);
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

@@ -28,6 +28,14 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    'billplz' => [
+        // sandbox: https://www.billplz-sandbox.com/api  production: https://www.billplz.com/api
+        'base_url' => env('BILLPLZ_BASE_URL', 'https://www.billplz-sandbox.com/api'),
+        'api_key' => env('BILLPLZ_API_KEY'),
+        'x_signature_key' => env('BILLPLZ_X_SIGNATURE_KEY'),
+        'collection_id' => env('BILLPLZ_COLLECTION_ID'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
