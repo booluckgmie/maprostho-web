@@ -70,6 +70,24 @@ Claude <-> GitHub <-> cPanel. Claude never gets cPanel creds.
 - Duplicate code: db_config.php copied 3x, billplz.php/callback.php 3x (admin, auth, agm2025) -> consolidate in facelift.
 - Dirty files: `agm2025/#register*.php`, `old_*`, `*-old.php`, `dev_reg_agm2025.php`, `telnet.php` -> review/delete before baseline.
 
+## Git status (2026-12-06)
+- Local repo created at `D:\WebDev\MAP\new-setup`, branch `main`, baseline commit `2a8220b` (483 files; site/ = redacted copy). Repo-local identity: `booluckgmie` / `booluckgmie@users.noreply.github.com`. NOTE: global git identity on this PC is `myketapang` (wrong account for pushes); `gh` NOT logged in. `core.longpaths=true` needed (one image filename is very long).
+- Redacted in site/: DB/SMTP/Billplz credentials, `new Billplz("...")` keys, admin username check in admin/index.php. Excluded: `*/submissions.json` (personal data), `logs`, `telnet.php`. Raw unredacted mirror stays in `site-old/` (gitignored).
+- PENDING: `gh auth login` as booluckgmie, create private repo, push `main`, create `develop`.
+
+## Feature inventory of current site (to rebuild; nothing may be lost)
+Public pages: home (`index.php`, `m.index.php` mobile variant), about, contact, gallery, events + event-full, news + news-full (both from DB table `posts`), newsletter2026, requirements, map_care, icaard, be_real2020+, webinar_haleon, payment-utpink, ecom.
+AGM/conference microsites: agm2021/2023/2024/2025 (+`agm2025/` registration flow, Billplz payment, callback, success, registration_list, update_participant_type), reg_agm2024, dev_reg_agm2025.
+Member system (`auth/`): register, 2register, login/logout, forgot password (Brevo SMTP), Billplz membership payment + callback + success.
+Admin (`admin/`): login, dashboard, member list, approve/activate/deactivate, change password, renewals (Billplz), payments list, activity (create/edit/delete news + events posts), bulk mail / renewal mail / suspended mail / send mail, roles.
+API: `api/check_membership.php` (membership lookup, used by other sites? check payment.maprostho.com.my).
+DB tables seen in code: `user`, `roles`, `payment`, `posts` (type news/events), `registrations`, `registrations2`, `announcements`, `news`(?), `test`. Two DB connections in includes/config.php (DB_*, DB_*_2). 4 databases exist in cPanel: map each to site/subdomain.
+Integrations: Billplz (payments, callbacks), PHPMailer + cPanel SMTP + Brevo SMTP.
+Static: `img/` 306 files (incl. `img/post_img/` uploads), `css/`, `.well-known/` (SSL), old `archieve/` (NOT pulled; old WordPress-era uploads at /archieve/wp-content/uploads/... still linked from includes/header.php, e.g. Constitution PDF -> must keep or relink).
+Not yet inspected: DB schema/data, `payment.`/`aap2018.`/`events`/`events2` sites, how admin posts upload images, cron jobs, email accounts (2) + forwarder, password hashing method in auth/login.php.
+
+## Framework recommendation (see chat): Laravel (PHP) + MySQL, Blade + Tailwind, Filament admin; deploy built artifact from GitHub Actions. Verify PHP version >= 8.2 in cPanel MultiPHP and whether SSH/shell is enabled (needed for artisan migrate; otherwise cron / deploy hook).
+
 ## Next
 1. Create `.gitignore` (config, logs, uploads, `_pull_dev.*`, db-dumps, *.sql, *.zip).
 2. `git init` in new-setup, baseline commit of site-old content (config files templated), private GitHub repo.
