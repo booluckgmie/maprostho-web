@@ -4,7 +4,7 @@ Last updated: 2026-12-06. Append to this file after every step.
 
 # MORNING REPORT (written overnight 2026-12-06)
 
-**Short version:** the new Laravel + Vue (Inertia) app exists on the local `develop` branch and runs on your PC with fake data. 54 automated tests pass. Nothing was pushed, and nothing on the cPanel server was touched overnight (the only server change, earlier, was disabling `forgotpassword.php`). No real member data was read or used. All test and demo data is synthetic.
+**Short version:** the new Laravel + Vue (Inertia) app exists on the local `develop` branch and runs on your PC with fake data. 58 automated tests pass. Nothing was pushed, and nothing on the cPanel server was touched overnight (the only server change, earlier, was disabling `forgotpassword.php`). No real member data was read or used. All test and demo data is synthetic.
 
 ## How to see it
 1. Open a terminal in `D:\WebDev\MAP\new-setup\web` and run `composer run dev`. Open http://localhost:8000.
