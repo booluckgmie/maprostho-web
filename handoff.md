@@ -88,6 +88,20 @@ Not yet inspected: DB schema/data, `payment.`/`aap2018.`/`events`/`events2` site
 
 ## Framework recommendation (see chat): Laravel (PHP) + MySQL, Blade + Tailwind, Filament admin; deploy built artifact from GitHub Actions. Verify PHP version >= 8.2 in cPanel MultiPHP and whether SSH/shell is enabled (needed for artisan migrate; otherwise cron / deploy hook).
 
+## DECISIONS (user, 2026-12-06)
+- Framework: **Option B = Laravel + Vite + Inertia (Vue by default; React only if user asks) + Tailwind**. Filament for admin panel. Hosting stays cPanel shared; Vite build runs in GitHub Actions.
+- Data rule: "data in DB should stay intact within DB; a lot of personal data." Code/info may be shared; DB contents may not.
+
+## DATA PROTECTION RULES (PDPA Malaysia 2010 applies: member names, emails, phones, payment records)
+1. Live DB is NEVER modified by dev work. Only additive, reviewed migrations, run after a fresh backup, in a maintenance window.
+2. Claude/GitHub get SCHEMA ONLY (`mysqldump --no-data` / phpMyAdmin "Structure" export). No row data, no full dumps, no screenshots of member lists.
+3. Development uses a CLONED DB (e.g. `maprosth_new`) on cPanel, or synthetic seed data locally. Never real PII on the dev PC / in git / in chat.
+4. No `DROP`, `TRUNCATE`, `RENAME`, destructive `ALTER` on existing tables. New app maps to existing tables via Eloquent (`$table`, `$primaryKey`); extra columns only via new nullable columns.
+5. Passwords: keep existing hashes working (rehash-on-login if legacy); never log or export them.
+6. Secrets in `.env` on the server only (not in git). Rotate DB/SMTP/Billplz credentials after cutover.
+7. `submissions.json`, DB dumps, backups stay out of git (already in .gitignore). Backups kept encrypted/offline.
+8. Admin access: strong passwords + 2FA for admin roles in new app; HTTPS only; session cookies secure/httponly.
+
 ## Next
 1. Create `.gitignore` (config, logs, uploads, `_pull_dev.*`, db-dumps, *.sql, *.zip).
 2. `git init` in new-setup, baseline commit of site-old content (config files templated), private GitHub repo.
