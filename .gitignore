@@ -1,0 +1,36 @@
+# --- secrets / local config ---
+config.local.php
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+
+# --- raw server mirror (contains real credentials) ---
+/site-old/
+/backups/
+/db-dumps/
+
+# --- helper scripts/logs for server pulls ---
+/_pull_dev.txt
+/_pull_dev.log
+/_*.txt
+/_*.log
+
+# --- personal data / user-generated ---
+submissions.json
+**/submissions.json
+*.sql
+*.sql.gz
+*.zip
+*.tar.gz
+*.log
+error_log
+logs
+telnet.php
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

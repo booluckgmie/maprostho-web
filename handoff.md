@@ -1,0 +1,86 @@
+# Handoff: maprostho.com.my web migration to GitHub-managed
+
+Last updated: 2026-12-06. Append to this file after every step.
+
+## Goal
+- Manage all web code via git/GitHub. Data (MySQL DBs, uploads) stays in cPanel.
+- Site live now at `dev.maprostho.com.my`. Final home: `maprostho.com.my`.
+- Plan a facelift/upgrade. Make sure everything in the existing site is transferred.
+
+## Server facts (from cPanel)
+- cPanel user: `maprosth`, home `/home2/maprosth`, shared IP `165.99.198.5`, cPanel 138.0.36
+- Primary domain: `maprostho.com.my` (SSL active)
+- Domains seen: maprostho.com.my, dev., aap2018., payment. (do NOT touch aap2018 / payment)
+- SSL private keys also exist for `events.maprostho.com.my` (not in domain list: possibly old/removed subdomain; check)
+- Disk 8.2 GB / 19.53 GB, inodes 36,345 / 80,000, DB disk 1.04 GB, 4 databases, 2 email accounts, 1 forwarder, 0 FTP accounts
+- Softaculous WordPress Manager is installed. Stack NOT yet confirmed (WordPress?).
+- Last cPanel login IP: 180.75.236.138 (probably user's own)
+
+## Architecture decision
+Claude <-> GitHub <-> cPanel. Claude never gets cPanel creds.
+- Claude reads a LOCAL MIRROR of the site (`site-old/`) pulled over SSH/scp (read-only pull).
+- Deploys go GitHub -> cPanel (GitHub Actions rsync/SSH, or cPanel Git Version Control).
+- Branches: `develop` -> dev/new subdomain; `main` (protected, PR approval) -> production.
+- Never commit: wp-config.php, .env, *.sql, uploads/, backups.
+
+## Progress log
+- [x] Plan agreed (option 1: pull local mirror over SSH).
+- [x] SSH key generated on PC: `C:\Users\User\.ssh\maprostho` (private, NO passphrase) and `.pub`. Fingerprint SHA256:jkOesnw6pBRjKjl5YcAP24DdEYZkd6E6V/0S2HfRqHA. Comment `maprostho-pull`.
+  - TODO: remove this key from cPanel after migration; optionally add passphrase.
+- [x] Decision: user chose direct SSH access for Claude (full account key). Rules: read-only first, ask before any server write, backup before changes, no passwords in chat.
+- [x] SSH test #1 (port 22): server reachable, host key accepted, but `Permission denied (publickey...)`. Key not yet authorized in cPanel.
+- [x] ed25519 import failed in cPanel ("private key ... could not be processed"; wrong upload form / format). Switched approach.
+- [x] User generated a 2048-bit RSA key IN cPanel (created 12/5/26 18:17 UTC) and pasted private key in chat. Saved locally as `C:\Users\User\.ssh\maprostho_cpanel` (no passphrase, ACL locked). Parses OK.
+  - SECURITY: private key was exposed in chat. MUST delete this key in cPanel (SSH Access -> Manage -> Delete) when migration ends. Also local files maprostho, maprostho_rsa (unused).
+- [x] SSH test #2 with maprostho_cpanel: Permission denied -> key not authorized yet.
+- [ ] Authorize the cPanel-generated key (SSH Access -> Manage -> Authorize).
+- [ ] (old) Import `.pub` into cPanel -> Security -> SSH Access -> Import Key, then Manage -> Authorize.
+- [ ] Note SSH port.
+- [ ] Note dev docroot path (cPanel -> Domains).
+- [ ] Test: `ssh -i $env:USERPROFILE\.ssh\maprostho -p <port> maprosth@165.99.198.5 "pwd; ls"`
+- [ ] Full cPanel backup + download of 4 DBs (do before anything else touches the server).
+- [ ] Size check on server (du), find junk to exclude.
+- [ ] Pull dev docroot to `site-old/`; export DBs to `db-dumps/` (gitignored).
+- [ ] Confirm stack (wp-config.php present?). Check what primary domain serves today.
+- [ ] git init, .gitignore, baseline commit, private GitHub repo, `develop` branch.
+- [ ] Deploy pipeline (Actions or cPanel Git).
+- [ ] New subdomain (e.g. new.maprostho.com.my) with cloned DB for facelift; noindex + password.
+- [ ] Facelift build on `develop`.
+- [ ] Cutover to maprostho.com.my (backup, copy DB/uploads, search-replace URLs, test, 301s).
+- [ ] Post-cutover: dev -> noindex/redirect, remove SSH key, keep backup 2 weeks, Search Console.
+
+## Notes
+- User landed on SSL/TLS > Private Keys page by mistake. SSL keys are NOT needed for this task; leave them alone. Correct page: Security > SSH Access.
+
+## Survey findings (2026-12-06, read-only via WinSCP stored session `maprosth@165.99.198.5`)
+- ACCESS WORKS: WinSCP.com scripting with the stored session (password stays inside WinSCP, never in chat). Run as `WinSCP.com /log=nul /script=<file>` (do NOT use /ini=nul). SSH key approach abandoned (key never authorized). Delete cPanel-generated SSH key + local key files (`maprostho`, `maprostho_rsa`, `maprostho_cpanel` in ~/.ssh) when done.
+- STACK = custom PHP (NOT WordPress). Composer (`vendor/`), many *.php pages (about, events, news, agm20xx, ecom, billplz_payment...), `admin/`, `auth/`, `includes/`, `api/`.
+- Layout: all sites are SUBFOLDERS of `/home2/maprosth/public_html`: `dev`, `payment`, `aap2018`, `events`, `events2`, plus an older root-level copy of the site.
+- `public_html/.htaccess` 301-redirects maprostho.com.my (and www) ROOT to https://dev.maprostho.com.my/ . So the real live site = `public_html/dev/`. Primary domain only redirects.
+- Existing `.git` in `public_html/` and `public_html/dev/` (Windows-made; remotes `main`/`secondary` -> github.com/anwaruddinakmal/xx.git, a different GitHub account). Do NOT push there. Start a fresh repo under the user's own account.
+- `public_html/.git.zip` is 136 MB (junk candidate).
+- Home dir: `backup-12.6.2026_02-06-28_maprosth.tar.gz` = 6.17 GB (full backup made 2026-12-06 02:06; most of the 8.2 GB disk use). VERIFY complete, download copy to PC, then it can be deleted to free space. `backup-1.4.2018_...tar.gz` = 815 MB (2018 junk). Also `softaculous_backups/`.
+- Review in dev: `telnet.php`, `check_gd.php`, `logs` (file), `error_log`, `archieve/`, `dev_reg_agm2025.php`.
+- Security TODO: DB/API creds probably hard-coded in PHP. Move to an untracked config file before committing to GitHub.
+
+## Step done: local copy of dev (2026-12-06)
+- Pulled `/home2/maprosth/public_html/dev` -> `D:\WebDev\MAP\new-setup\site-old\` (487 files, 150 MB) via WinSCP `synchronize local`. Excluded: `.git/`, `archieve/`, *.zip, *.tar.gz, error_log, *.log. Download-only, server untouched. Helper files `_pull_dev.txt` / `_pull_dev.log` in new-setup (gitignore them). Re-sync later with the same command to refresh.
+- NOT yet downloaded: `archieve/` (old archive), `public_html/.git*`, 6.2 GB backup tar.gz (user should download as safety copy), other sites (payment, aap2018, events, events2).
+- Credential scan (file names only, values not read): hard-coded creds likely in `includes/config.php`, `admin/db_config.php`, `auth/db_config.php`, `agm2025/db_config.php`; payment (Billplz) keys in `billplz*.php`, `callback*.php`, `payment-utpink.php`; SMTP in `email_function.php`, `*_mail.php`; also `logs` file. These must be moved out of git (single untracked `config.local.php`, loaded by includes) and keys ROTATED once repo exists (they were in a folder that also had a Windows .git pointing at a third-party GitHub repo).
+- Duplicate code: db_config.php copied 3x, billplz.php/callback.php 3x (admin, auth, agm2025) -> consolidate in facelift.
+- Dirty files: `agm2025/#register*.php`, `old_*`, `*-old.php`, `dev_reg_agm2025.php`, `telnet.php` -> review/delete before baseline.
+
+## Next
+1. Create `.gitignore` (config, logs, uploads, `_pull_dev.*`, db-dumps, *.sql, *.zip).
+2. `git init` in new-setup, baseline commit of site-old content (config files templated), private GitHub repo.
+3. Export the DBs (find names in config).
+
+## Revised migration idea (custom PHP)
+- Final state: `public_html/` root serves the new site; remove the 301 to dev; keep dev as staging (develop branch). payment/aap2018/events folders stay untouched.
+- Deploy to root must EXCLUDE dev/ payment/ aap2018/ events/ events2/ .well-known/ and config files.
+- Cutover = deploy `main`, then remove the 301 in .htaccess. Keep a rollback copy.
+
+## Open questions
+1. (ANSWERED) custom PHP, not WordPress.
+2. What does maprostho.com.my serve today?
+3. Does SSH Access work (shell enabled) on this plan?
