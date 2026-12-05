@@ -2,8 +2,8 @@
 
 /**
  * Static public copy ported from the legacy site (about.php, contact.php, requirements.php,
- * map_care.php, icaard.php). Review wording with MAP before launch. Fees are intentionally not
- * hard-coded here: they are read from the database once fee data is imported.
+ * map_care.php, icaard.php). Review wording with MAP before launch. Membership fees are static
+ * copy from the live site (confirm with MAP); conference fees live in the database.
  */
 return [
     'about' => [
@@ -26,7 +26,11 @@ return [
         'title' => 'Contact Us',
         'sections' => [
             ['heading' => 'Address', 'body' => "c/o Malaysian Dental Association\nD-5-1, Pusat Komersial Parklane, Jalan SS7/26, Kelana Jaya\n47301 Petaling Jaya, Selangor, Malaysia"],
-            ['heading' => 'Enquiries & suggestions', 'body' => 'Write to the Honorary Secretary at the address above. (Contact e-mail to be confirmed by MAP before launch.)'],
+            ['heading' => 'Enquiries & suggestions', 'body' => 'Write to the Honorary Secretary at the address above, or e-mail maprostho@gmail.com.'],
+            ['heading' => 'Social', 'links' => [
+                ['label' => 'Facebook: MalaysianAssociationForProsthodontics', 'href' => 'https://www.facebook.com/MalaysianAssociationForProsthodontics/'],
+                ['label' => 'Instagram: @maprostho', 'href' => 'https://www.instagram.com/maprostho/'],
+            ]],
         ],
     ],
 
@@ -43,6 +47,15 @@ return [
             ['heading' => 'Obligations', 'list' => [
                 'Abide by the Constitution and act consistently with the Association\'s objectives.',
                 'Notify the Honorary Secretary of any change of address.',
+            ]],
+            ['heading' => 'Fees', 'list' => [
+                'Student: RM 30 per year.',
+                'Ordinary: RM 80 per year. First year RM 160, which includes the RM 80 entrance fee.',
+                'Associate: RM 80 per year. First year RM 160, which includes the RM 80 entrance fee.',
+                'Life: RM 880.',
+            ]],
+            ['heading' => 'Documents', 'links' => [
+                ['label' => 'Constitution 2018 (PDF)', 'href' => 'https://dev.maprostho.com.my/archieve/wp-content/uploads/2015/10/MAP-CONSTITUTION-update-231019-mobile.pdf'],
             ]],
         ],
     ],
@@ -64,6 +77,31 @@ return [
         'title' => 'ICAARD',
         'sections' => [
             ['heading' => 'Status', 'body' => 'New intakes are currently on hold. Follow our social media for updates on when registration reopens.'],
+        ],
+    ],
+
+    'president' => [
+        'title' => 'Message from the President',
+        'sections' => [
+            ['heading' => 'President 2025-2027', 'body' => 'A/P Dr Lim Ghee Seong'],
+            ['heading' => 'Welcome message from the Immediate Past President (2023-2025), Dr Tengku Fazrina Tengku Mohd Ariff', 'body' => "Greetings Fellow Members,\n\nIt is with great enthusiasm that I welcome you as the newly elected President. I am honored to lead this organization of top professionals advancing the art and science of prosthodontics.\n\nOur mission is to support dental professionals by promoting education, research, and the highest standards of patient care. We aim to be the leading resource for prosthodontics knowledge and community for all members. Members will have the opportunity to reconnect with friends, meet new colleagues, and expand their knowledge through the events conducted by MAP.\n\nOn this website, you will find a wealth of resources: news and updates, membership information, events listings, and more. We hope this site serves you by providing the latest information impacting our field as well as opportunities to get involved and collaborate.\n\nThe executive council is committed to making MAP an indispensable organization. To do this, we need your active participation and feedback. Please do not hesitate to contact me with your ideas on how we can better serve you and fulfil our mission.\n\nI look forward to working with you to support the growth and advancement of prosthodontics. Thank you for being a part of this community and for the difference you make in restoring function and improving lives every day. Let's continue driving our specialty forward together.\n\nSincerely,\nDr Tengku Fazrina Tengku Mohd Ariff\nPresident, Malaysian Association for Prosthodontics"],
+        ],
+    ],
+
+    'executive-council' => [
+        'title' => 'Executive Committee 2025-2027',
+        'sections' => [
+            ['heading' => 'Office bearers', 'list' => [
+                'President: A/P Dr Lim Ghee Seong',
+                'Immediate Past President: Dr Tengku Fazrina Tengku Mohd Ariff',
+                'Vice President: Dr Intan Azimah Azman',
+                'Honorary Secretary: Dr Melati Mahmud',
+                'Assistant Honorary Secretary: Dr Nor Faharina Abdul Hamid',
+                'Honorary Treasurer: Dr Arilatha A/P Arimuthu',
+                'Assistant Honorary Treasurer: Dr Beh Yew Hin',
+            ]],
+            ['heading' => 'Council members', 'list' => ['Dr Kweh Ting Jing', 'Dr Zubaidah Zanul Abidin', 'Dr Noor Huda Ismail']],
+            ['heading' => 'Internal auditor', 'list' => ['Dr Ho Ting Kee']],
         ],
     ],
 

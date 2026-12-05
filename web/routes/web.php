@@ -13,6 +13,8 @@ Route::get('contact', fn () => app(PublicPageController::class)->page('contact')
 Route::get('membership', fn () => app(PublicPageController::class)->page('membership'))->name('membership');
 Route::get('map-care', fn () => app(PublicPageController::class)->page('map-care'))->name('map-care');
 Route::get('privacy', fn () => app(PublicPageController::class)->page('privacy'))->name('privacy');
+Route::get('president', fn () => app(PublicPageController::class)->page('president'))->name('president');
+Route::get('executive-council', fn () => app(PublicPageController::class)->page('executive-council'))->name('executive-council');
 Route::get('icaard', fn () => app(PublicPageController::class)->page('icaard'))->name('icaard');
 Route::get('news', [PublicPageController::class, 'news'])->name('news');
 Route::get('news/{post}', [PublicPageController::class, 'newsShow'])->name('news.show');
@@ -32,7 +34,7 @@ Route::match(['get', 'post'], 'api/check_membership.php', MembershipCheckControl
 
 // Legacy URLs -> new URLs (301). See docs/route-parity.md.
 foreach ([
-    'index.php' => '/', 'm.index.php' => '/', 'about.php' => '/about', 'contact.php' => '/contact',
+    'index.php' => '/', 'm.index.php' => '/', 'about.php' => '/about', 'ecom.php' => '/executive-council', 'contact.php' => '/contact',
     'requirements.php' => '/membership', 'map_care.php' => '/map-care', 'icaard.php' => '/icaard',
     'news.php' => '/news', 'news-full.php' => '/news', 'events.php' => '/events', 'event-full.php' => '/events',
     'agm2021.php' => '/conferences', 'agm2023.php' => '/conferences', 'agm2024.php' => '/conferences',
