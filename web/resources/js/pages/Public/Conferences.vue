@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 defineProps<{ conferences: { name: string; slug: string; year: number; status: string }[] }>();
@@ -11,6 +12,7 @@ defineProps<{ conferences: { name: string; slug: string; year: number; status: s
             <li v-for="c in conferences" :key="c.slug" class="rounded border p-4">
                 <div class="font-semibold">{{ c.name }}</div>
                 <div class="text-sm text-slate-500">{{ c.year }} &middot; {{ c.status === 'open' ? 'Registration open' : 'Closed' }}</div>
+                <Link v-if="c.status === 'open'" :href="`/conferences/${c.slug}/register`" class="mt-2 inline-block rounded bg-indigo-600 px-3 py-1.5 text-sm text-white">Register</Link>
             </li>
         </ul>
     </PublicLayout>

@@ -60,6 +60,10 @@ class BillplzCallbackController extends Controller
             ]);
             AuditLog::record($paid ? 'payment.paid' : 'payment.failed', $payment, ['status']);
 
+            if ($paid && $payment->payable instanceof \App\Models\Registration) {
+                $payment->payable->update(['status' => 'paid']);
+            }
+
             return $paid ? 'paid' : 'failed';
         });
 

@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 use App\Http\Controllers\Api\MembershipCheckController;
+use App\Http\Controllers\ConferenceRegistrationController;
 use App\Http\Controllers\PublicPageController;
 
 Route::get('/', [PublicPageController::class, 'home'])->name('home');
@@ -18,6 +19,12 @@ Route::get('news/{post}', [PublicPageController::class, 'newsShow'])->name('news
 Route::get('events', [PublicPageController::class, 'events'])->name('events');
 Route::get('events/{event}', [PublicPageController::class, 'eventShow'])->name('events.show');
 Route::get('conferences', [PublicPageController::class, 'conferences'])->name('conferences');
+
+Route::get('conferences/{conference:slug}/register', [ConferenceRegistrationController::class, 'create'])->name('conference.register');
+Route::post('conferences/{conference:slug}/register', [ConferenceRegistrationController::class, 'store'])
+    ->middleware('throttle:10,1')->name('conference.register.store');
+Route::get('registration/thanks/{payment:uuid}', [ConferenceRegistrationController::class, 'thanks'])->name('conference.registration.thanks');
+Route::get('registration/done/{registration}', [ConferenceRegistrationController::class, 'done'])->name('conference.registration.done');
 
 // Legacy API used by the conference site: identical path, hardened behaviour.
 Route::match(['get', 'post'], 'api/check_membership.php', MembershipCheckController::class)

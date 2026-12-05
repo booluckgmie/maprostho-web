@@ -208,3 +208,10 @@ Key schema notes (vanilla_db): `user.id` PK, email NOT unique (add unique index 
 - NOT in starter kit: 2FA (add laravel/fortify or equivalent), Filament admin, encrypted columns, audit log. Next build steps follow `docs/data-model.md` section 6.
 - Dev commands (from `web/`): `composer install`, `npm install`, `cp .env.example .env`, `php artisan key:generate`, `php artisan migrate` (sqlite locally), `composer run dev`, `php artisan test`.
 - `site/` = legacy redacted snapshot (reference only, never deployed). `web/` = new app. Keep real data out of both.
+
+## Progress 2026-12-06 (later)
+- Added draft `/privacy` page (placeholder wording, MAP must supply final).
+- Added `php artisan legacy:import-registrations {year} [--table=registrations|registrations2] [--commit]` (dry-run default; creates conference `agm-{year}` inside the transaction; fee categories derived from `attendance_category`; payments only from `registrations`; `paid_at` left null; supporting-document files are NOT copied, only the path). Which year each legacy table belongs to is UNCONFIRMED: ask MAP before `--commit`.
+- Added public conference registration: `/conferences/{slug}/register` (open conferences only, price from DB, member-only categories need an active login, recorded `conference` consent, duplicate NRIC per conference refused, Billplz bill created then browser sent to Billplz; if Billplz fails the registration is rolled back so the person can retry). Callback now also marks the Registration paid. Thanks page reads our DB, never the redirect query. 78 tests pass, build OK.
+- Known limits: someone who abandons payment cannot re-register with the same NRIC (must contact secretariat); no confirmation e-mail yet (needs SMTP decision); not tried against real Billplz sandbox (needs keys); fee categories must be created per conference in the admin panel first.
+- Register.vue had a duplicated consent checkbox: fixed.

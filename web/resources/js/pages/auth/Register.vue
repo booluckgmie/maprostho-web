@@ -80,17 +80,6 @@ const submit = () => {
                     <InputError :message="form.errors.consent" />
                 </div>
 
-                <div class="grid gap-2">
-                    <label class="flex items-start gap-2 text-sm">
-                        <input v-model="form.consent" type="checkbox" class="mt-1" required />
-                        <span>
-                            I consent to MAP collecting and processing my personal data for membership administration, as described in the
-                            <a href="/privacy" class="underline" target="_blank">privacy notice</a> (PDPA 2010).
-                        </span>
-                    </label>
-                    <InputError :message="form.errors.consent" />
-                </div>
-
                 <Button type="submit" class="mt-2 w-full" tabindex="5" :disabled="form.processing">
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
                     Create account
