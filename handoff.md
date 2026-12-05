@@ -2,6 +2,62 @@
 
 Last updated: 2026-12-06. Append to this file after every step.
 
+# MORNING REPORT (written overnight 2026-12-06)
+
+**Short version:** the new Laravel + Vue (Inertia) app exists on the local `develop` branch and runs on your PC with fake data. 54 automated tests pass. Nothing was pushed, and nothing on the cPanel server was touched overnight (the only server change, earlier, was disabling `forgotpassword.php`). No real member data was read or used. All test and demo data is synthetic.
+
+## How to see it
+1. Open a terminal in `D:\WebDev\MAP\new-setup\web` and run `composer run dev`. Open http://localhost:8000.
+2. Fake data is already loaded in the local SQLite file. To reload it: `php artisan migrate:fresh --seed`.
+3. Public site: home, about, membership, news, events, conferences, MAP CARE, contact, login, register.
+4. Admin panel: http://localhost:8000/admin/login. Demo staff accounts are `super_admin@demo.test`, `admin@demo.test`, `membership_officer@demo.test`, `treasurer@demo.test`, `editor@demo.test`, all with password `password`. These exist only in the local demo seed (they are never seeded outside `local`/`testing`). The first login forces you to set up an authenticator app (2FA), by design.
+5. Try the roles: the editor cannot see members; the treasurer sees masked NRIC/phone; the membership officer can reveal them, and each reveal is written to the audit log.
+
+## What is done
+- **Secure data model** (docs/data-model.md): NRIC, phone and address are encrypted in the database; NRIC has a keyed hash so duplicates and lookups work without storing it in plain text; money is stored as whole cents; payments are linked to what they pay for; the audit log is append-only in the app.
+- **Admin panel** (Filament): mandatory 2FA with recovery codes, only active staff roles can enter, per-area permissions, masked personal data in lists and forms, audited reveal.
+- **Member sign-in**: new accounts start `pending` until approved; consent is recorded at registration; 5 wrong passwords lock the account for 15 minutes; 12-character minimum password; same error for unknown e-mail and wrong password.
+- **Billplz payments**: callback checks the signature, is safe to receive twice, rejects an amount mismatch, and works at the old URLs (`/auth/callback.php`, `/admin/callback.php`, `/agm2025/callback.php`) as real routes. The signature rule was checked against Billplz's own published example, and it caught a sorting mistake in my first reading of the docs. Sandbox or live is set by `.env`.
+- **Public pages** ported from the old site's static text, responsive, plus 301 redirects from the old `.php` addresses. The full list is in `docs/route-parity.md`.
+- **`/api/check_membership.php`** keeps its path and JSON keys (see assumptions for what changed).
+- **Legacy importer** (`php artisan legacy:import`): dry run by default, add `--commit` to write. Skips and reports duplicate e-mails and NRICs without printing personal data. Safe to re-run. Accounts whose password still matches the old exposed temp password get a random password and must reset.
+- **GitHub Actions**: `ci.yml` runs the tests; `deploy-staging.yml` is manual-only and does not run migrations.
+
+## What is partial or not built yet
+- No public conference registration form, no Billplz bill creation (only the callback side), no membership renewal or payment pages. The data model and admin screens for them are ready.
+- No bulk e-mail or e-mail templates (needs your SMTP/Brevo decision). Forgot-password uses Laravel's own e-mail, which needs mail settings in `.env`.
+- The importer covers members, qualifications, memberships, news and events. It does **not** yet import conference registrations (`map_agm`, latin1), payments, receipts or images. The two legacy DB connections are configured; the registration import is the next piece.
+- No export button yet (the `export-data` permission exists); no DSAR or retention commands; receipts and uploads still need the private disk.
+- No privacy notice page yet: the register form links to `/privacy`, which currently 404s. MAP must supply the wording.
+- Not tested against MySQL. Tests use SQLite; run the migrations once on a MySQL instance before trusting them.
+- Playwright screenshots were not taken.
+- The deploy workflow is untested (it needs your secrets and the staging folder). Uploading `web/*` includes `tests/` and similar; tighten that before relying on it.
+
+## Assumptions I made (please confirm or correct)
+1. Roles: `super_admin`, `admin`, `membership_officer`, `treasurer`, `editor`, `member`. Only membership officers can reveal NRIC/phone (plus admins). Treasurer cannot.
+2. New sign-ups need manual approval before they can log in.
+3. `check_membership.php` is now exact-match only (NRIC or e-mail), returns a masked NRIC, is limited to 20 requests/minute, and sends no CORS header. The old one allowed partial name/e-mail searches and returned the full NRIC. If the conference site calls it from a browser, tell me its origin. If it uses name search, we need another approach.
+4. Legacy status strings are mapped as: active/approved/activated = active, suspended/deactivated/inactive = suspended, lapsed/expired = lapsed, anything else = pending. I never read real values, so check this against what the real data contains.
+5. Legacy posts with a date or a category of event/events/webinar become Events; the rest become News.
+6. Legacy `user.postcode` (an integer) is zero-padded to 5 digits.
+7. `/gallery.php`, `/newsletter2026.php`, `/webinar_haleon.php` redirect to listing pages for now.
+8. Retention, consent wording and the privacy notice version (`2026-draft`) are placeholders.
+9. Staging uses PHP 8.3 and a document root pointing at the app's `public/` folder, kept outside `public_html`.
+
+## What you need to do (in this order)
+1. In VS Code: review the local `develop` branch and use **Publish Branch** (the saved Git login is the wrong account, `myketapang`; switch to `booluckgmie` first). I did not push anything.
+2. In cPanel: set PHP to 8.3 or higher for the staging domain (MultiPHP Manager).
+3. In cPanel: create database `maprosth_app` and **three** MySQL users: app (data read/write), migrator (schema changes), legacy_ro (SELECT only on the old databases). cPanel cannot restrict per-table, so keep the roles separate.
+4. In cPanel: create a staging subdomain whose document root is the app's `public/` folder, outside `public_html`.
+5. In GitHub: add Actions secrets `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD`, `SFTP_APP_DIR`. Type the password yourself; never paste it into chat.
+6. On the server `.env`: set `APP_KEY` (`php artisan key:generate`), `PII_INDEX_KEY` (32+ random characters; **back it up separately, because without it encrypted data and NRIC lookups cannot be recovered**), the app DB credentials, mail settings and Billplz sandbox keys.
+7. **Decide about the exposed temp password on the LIVE site.** Old accounts may still use it. Forgot-password is disabled, but anyone who knows that password can still log in as those members. Options: force a reset for all matching accounts on live now, or accept the risk until cutover. I did not change live.
+8. Housekeeping: delete the cPanel-generated SSH key (it was pasted in chat) and the local key files in `C:\Users\User\.ssh` (`maprostho`, `maprostho_rsa`, `maprostho_cpanel`). Move the raw DB dumps out of the project folder to `D:\WebDev\MAP\backups\`. Rotate DB, SMTP and Billplz credentials after cutover.
+9. MAP decisions: retention periods, consent and privacy notice wording, who gets which role, and whether NRIC is truly needed for every member.
+
+## Files worth reading first
+`docs/data-model.md`, `docs/route-parity.md`, `web/app/Services/Billplz/BillplzSignature.php`, `web/app/Services/Legacy/LegacyImporter.php`, `web/tests/`.
+
 ## Goal
 - Manage all web code via git/GitHub. Data (MySQL DBs, uploads) stays in cPanel.
 - Site live now at `dev.maprostho.com.my`. Final home: `maprostho.com.my`.
