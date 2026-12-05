@@ -136,3 +136,6 @@ Key schema notes (vanilla_db): `user.id` PK, email NOT unique (add unique index 
 1. (ANSWERED) custom PHP, not WordPress.
 2. What does maprostho.com.my serve today?
 3. Does SSH Access work (shell enabled) on this plan?
+
+## Data model (2026-12-06)
+- Secure data model designed: see `docs/data-model.md` (new DB `maprosth_app`, encrypted PII + NRIC blind index, roles/permissions, payments/receipts split, conferences normalised, audit + consent + retention, legacy importer rules). Live DBs untouched. Decisions needed from MAP are listed in section 7 of that file.
