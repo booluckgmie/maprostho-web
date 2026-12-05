@@ -66,4 +66,16 @@ return [
             ['heading' => 'Status', 'body' => 'New intakes are currently on hold. Follow our social media for updates on when registration reopens.'],
         ],
     ],
+
+    // DRAFT placeholder: MAP must supply/approve the final wording (PDPA 2010). Version matches the consent record.
+    'privacy' => [
+        'title' => 'Privacy Notice (draft)',
+        'sections' => [
+            ['heading' => 'Status', 'body' => 'This notice is a draft (version 2026-draft) and will be replaced by wording approved by the Malaysian Association of Prosthodontists.'],
+            ['heading' => 'What we collect', 'body' => 'Name, e-mail, telephone, address, NRIC or passport number, professional qualifications, membership and payment records.'],
+            ['heading' => 'Why we collect it', 'body' => 'To manage membership, process conference registrations and payments, and communicate with members.'],
+            ['heading' => 'How we protect it', 'body' => 'NRIC, telephone and address are stored encrypted. Staff access is limited by role and every reveal of personal data is logged.'],
+            ['heading' => 'Your rights', 'body' => 'You may request access to, or correction of, your personal data by contacting the Association through the Contact page.'],
+        ],
+    ],
 ];

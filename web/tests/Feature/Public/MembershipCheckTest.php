@@ -8,7 +8,7 @@ use App\Models\User;
 test('public pages render', function () {
     Post::factory()->create(['slug' => 'hello', 'status' => 'published', 'published_at' => now()->subDay()]);
 
-    foreach (['/', '/about', '/contact', '/membership', '/map-care', '/icaard', '/news', '/news/hello', '/events', '/conferences'] as $url) {
+    foreach (['/', '/about', '/contact', '/membership', '/map-care', '/icaard', '/privacy', '/news', '/news/hello', '/events', '/conferences'] as $url) {
         $this->get($url)->assertOk();
     }
     $this->get('/news/nope')->assertNotFound();

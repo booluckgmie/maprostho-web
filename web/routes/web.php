@@ -11,6 +11,7 @@ Route::get('about', fn () => app(PublicPageController::class)->page('about'))->n
 Route::get('contact', fn () => app(PublicPageController::class)->page('contact'))->name('contact');
 Route::get('membership', fn () => app(PublicPageController::class)->page('membership'))->name('membership');
 Route::get('map-care', fn () => app(PublicPageController::class)->page('map-care'))->name('map-care');
+Route::get('privacy', fn () => app(PublicPageController::class)->page('privacy'))->name('privacy');
 Route::get('icaard', fn () => app(PublicPageController::class)->page('icaard'))->name('icaard');
 Route::get('news', [PublicPageController::class, 'news'])->name('news');
 Route::get('news/{post}', [PublicPageController::class, 'newsShow'])->name('news.show');
