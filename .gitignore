@@ -34,3 +34,4 @@ telnet.php
 Thumbs.db
 .idea/
 .vscode/
+*.stackdump
