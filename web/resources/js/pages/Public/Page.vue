@@ -11,7 +11,7 @@ defineProps<{ title: string; sections: { heading: string; body?: string; list?: 
             <h2 class="mb-2 text-xl font-semibold">{{ s.heading }}</h2>
             <p v-if="s.body" class="whitespace-pre-line leading-relaxed">{{ s.body }}</p>
             <ul v-if="s.list" class="list-disc space-y-1 pl-6"><li v-for="i in s.list" :key="i">{{ i }}</li></ul>
-            <ul v-if="s.links" class="list-disc space-y-1 pl-6"><li v-for="l in s.links" :key="l.href"><a :href="l.href" class="text-indigo-700 underline" target="_blank" rel="noopener noreferrer">{{ l.label }}</a></li></ul>
+            <ul v-if="s.links" class="list-disc space-y-1 pl-6"><li v-for="l in s.links" :key="l.href"><a :href="l.href" class="text-brand-700 underline" target="_blank" rel="noopener noreferrer">{{ l.label }}</a></li></ul>
         </section>
     </PublicLayout>
 </template>

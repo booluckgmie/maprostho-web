@@ -71,7 +71,7 @@ const input = 'w-full rounded border px-3 py-2 dark:bg-slate-900';
             </label>
             <p v-if="form.errors.consent" class="text-sm text-red-600">{{ form.errors.consent }}</p>
 
-            <button type="submit" class="rounded bg-indigo-600 px-5 py-2 text-white disabled:opacity-50" :disabled="form.processing">Proceed to payment</button>
+            <button type="submit" class="rounded bg-brand-600 px-5 py-2 text-white disabled:opacity-50" :disabled="form.processing">Proceed to payment</button>
         </form>
     </PublicLayout>
 </template>

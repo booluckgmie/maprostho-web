@@ -20,6 +20,10 @@ export default {
                 sm: 'calc(var(--radius) - 4px)',
             },
             colors: {
+                // MAP logo: teal #1cb3bb and green #3fb248. 600+ are darkened so white text passes AA contrast.
+                brand: { 50: '#e8f8f9', 100: '#c8eef0', 300: '#6fd3d9', 500: '#1cb3bb', 600: '#0f8a92', 700: '#0b6f76', 800: '#0a5a60' },
+                leaf: { 500: '#3fb248', 600: '#2f8f38', 700: '#26762e' },
+
                 background: 'hsl(var(--background))',
                 foreground: 'hsl(var(--foreground))',
                 card: {

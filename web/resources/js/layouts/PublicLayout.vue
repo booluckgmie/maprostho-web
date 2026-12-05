@@ -20,19 +20,19 @@ const ext = [
     <div class="flex min-h-screen flex-col bg-white text-slate-800 dark:bg-slate-950 dark:text-slate-100">
         <header class="sticky top-0 z-20 border-b bg-white/90 backdrop-blur dark:bg-slate-950/90">
             <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-                <Link href="/" class="mr-3 flex shrink-0 items-center gap-2 whitespace-nowrap text-lg font-bold tracking-tight text-indigo-700 dark:text-indigo-300"><img src="/img/logo.png" alt="" class="h-9 w-auto" />MAP</Link>
+                <Link href="/" class="mr-3 flex shrink-0 items-center gap-2 whitespace-nowrap text-lg font-bold tracking-tight text-brand-700 dark:text-brand-300"><img src="/img/logo.png" alt="" class="h-9 w-auto" />MAP</Link>
                 <button class="rounded border px-3 py-1 xl:hidden" :aria-expanded="open" aria-label="Menu" @click="open = !open">Menu</button>
                 <nav class="hidden items-center gap-4 whitespace-nowrap text-sm xl:flex">
-                    <Link v-for="[label, href] in nav" :key="href" :href="href" class="hover:text-indigo-600">{{ label }}</Link>
-                    <a v-for="[label, href] in ext" :key="href" :href="href" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600">{{ label }}</a>
-                    <Link v-if="user" href="/dashboard" class="rounded bg-indigo-600 px-3 py-1.5 text-white">Dashboard</Link>
-                    <Link v-else href="/login" class="rounded bg-indigo-600 px-3 py-1.5 text-white">Member login</Link>
+                    <Link v-for="[label, href] in nav" :key="href" :href="href" class="hover:text-brand-600">{{ label }}</Link>
+                    <a v-for="[label, href] in ext" :key="href" :href="href" target="_blank" rel="noopener noreferrer" class="hover:text-brand-600">{{ label }}</a>
+                    <Link v-if="user" href="/dashboard" class="rounded bg-brand-600 px-3 py-1.5 text-white">Dashboard</Link>
+                    <Link v-else href="/login" class="rounded bg-brand-600 px-3 py-1.5 text-white">Member login</Link>
                 </nav>
             </div>
             <nav v-if="open" class="flex flex-col gap-2 border-t px-4 py-3 text-sm xl:hidden">
                 <Link v-for="[label, href] in nav" :key="href" :href="href">{{ label }}</Link>
                 <a v-for="[label, href] in ext" :key="href" :href="href" target="_blank" rel="noopener noreferrer">{{ label }}</a>
-                <Link :href="user ? '/dashboard' : '/login'" class="font-semibold text-indigo-600">{{ user ? 'Dashboard' : 'Member login' }}</Link>
+                <Link :href="user ? '/dashboard' : '/login'" class="font-semibold text-brand-600">{{ user ? 'Dashboard' : 'Member login' }}</Link>
             </nav>
         </header>
         <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8"><slot /></main>

@@ -22,12 +22,12 @@ const d = (v: string) => (v ? new Date(v).toLocaleDateString('en-MY', { dateStyl
 
 <template>
     <PublicLayout>
-        <section class="rounded-2xl bg-gradient-to-br from-indigo-700 to-indigo-500 px-6 py-14 text-white">
+        <section class="rounded-2xl bg-gradient-to-br from-brand-800 to-brand-600 px-6 py-14 text-white">
             <h1 class="text-3xl font-bold md:text-5xl">Malaysian Association for Prosthodontics</h1>
-            <p class="mt-3 max-w-2xl text-xl italic text-indigo-100">"Your Journey to Prosthodontic Excellence Begins Here"</p>
-            <p class="mt-3 max-w-2xl text-indigo-100">Also known as Persatuan Prostodontik Malaysia. Advancing the art and science of prosthodontics through education, research and the highest standards of patient care.</p>
+            <p class="mt-3 max-w-2xl text-xl italic text-brand-100">"Your Journey to Prosthodontic Excellence Begins Here"</p>
+            <p class="mt-3 max-w-2xl text-brand-100">Also known as Persatuan Prostodontik Malaysia. Advancing the art and science of prosthodontics through education, research and the highest standards of patient care.</p>
             <div class="mt-6 flex gap-3">
-                <Link href="/membership" class="rounded bg-white px-4 py-2 font-semibold text-indigo-700">Become a member</Link>
+                <Link href="/membership" class="rounded bg-white px-4 py-2 font-semibold text-brand-700">Become a member</Link>
                 <Link href="/conferences" class="rounded border border-white px-4 py-2">Conferences</Link>
             </div>
         </section>
@@ -35,21 +35,21 @@ const d = (v: string) => (v ? new Date(v).toLocaleDateString('en-MY', { dateStyl
             <div v-for="c in cards" :key="c.title" class="rounded-xl border p-5">
                 <h2 class="mb-1 text-lg font-semibold">{{ c.title }}</h2>
                 <p class="mb-3 text-sm text-slate-600 dark:text-slate-400">{{ c.text }}</p>
-                <Link :href="c.href" class="text-sm font-medium text-indigo-700 hover:underline">{{ c.cta }} &rarr;</Link>
+                <Link :href="c.href" class="text-sm font-medium text-brand-700 hover:underline">{{ c.cta }} &rarr;</Link>
             </div>
         </div>
         <div class="mt-10 grid gap-8 md:grid-cols-2">
             <section>
                 <h2 class="mb-3 text-xl font-semibold">Latest news</h2>
                 <ul class="space-y-2">
-                    <li v-for="n in news" :key="n.slug"><Link :href="`/news/${n.slug}`" class="font-medium text-indigo-700 hover:underline">{{ n.title }}</Link> <span class="text-xs text-slate-500">{{ d(n.published_at) }}</span></li>
+                    <li v-for="n in news" :key="n.slug"><Link :href="`/news/${n.slug}`" class="font-medium text-brand-700 hover:underline">{{ n.title }}</Link> <span class="text-xs text-slate-500">{{ d(n.published_at) }}</span></li>
                     <li v-if="!news.length" class="text-slate-500">No news yet.</li>
                 </ul>
             </section>
             <section>
                 <h2 class="mb-3 text-xl font-semibold">Upcoming events</h2>
                 <ul class="space-y-2">
-                    <li v-for="e in events" :key="e.slug"><Link :href="`/events/${e.slug}`" class="font-medium text-indigo-700 hover:underline">{{ e.title }}</Link> <span class="text-xs text-slate-500">{{ d(e.starts_on) }} {{ e.venue }}</span></li>
+                    <li v-for="e in events" :key="e.slug"><Link :href="`/events/${e.slug}`" class="font-medium text-brand-700 hover:underline">{{ e.title }}</Link> <span class="text-xs text-slate-500">{{ d(e.starts_on) }} {{ e.venue }}</span></li>
                     <li v-if="!events.length" class="text-slate-500">No upcoming events.</li>
                 </ul>
             </section>
@@ -64,7 +64,7 @@ const d = (v: string) => (v ? new Date(v).toLocaleDateString('en-MY', { dateStyl
                     <p class="text-xs text-slate-500">{{ f.note }}</p>
                 </div>
             </div>
-            <Link href="/register" class="mt-4 inline-block rounded bg-indigo-600 px-4 py-2 font-semibold text-white">Sign up</Link>
+            <Link href="/register" class="mt-4 inline-block rounded bg-leaf-600 hover:bg-leaf-700 px-4 py-2 font-semibold text-white">Sign up</Link>
         </section>
     </PublicLayout>
 </template>
