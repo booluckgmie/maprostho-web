@@ -3,9 +3,38 @@
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome');
-})->name('home');
+use App\Http\Controllers\Api\MembershipCheckController;
+use App\Http\Controllers\PublicPageController;
+
+Route::get('/', [PublicPageController::class, 'home'])->name('home');
+Route::get('about', fn () => app(PublicPageController::class)->page('about'))->name('about');
+Route::get('contact', fn () => app(PublicPageController::class)->page('contact'))->name('contact');
+Route::get('membership', fn () => app(PublicPageController::class)->page('membership'))->name('membership');
+Route::get('map-care', fn () => app(PublicPageController::class)->page('map-care'))->name('map-care');
+Route::get('icaard', fn () => app(PublicPageController::class)->page('icaard'))->name('icaard');
+Route::get('news', [PublicPageController::class, 'news'])->name('news');
+Route::get('news/{post}', [PublicPageController::class, 'newsShow'])->name('news.show');
+Route::get('events', [PublicPageController::class, 'events'])->name('events');
+Route::get('events/{event}', [PublicPageController::class, 'eventShow'])->name('events.show');
+Route::get('conferences', [PublicPageController::class, 'conferences'])->name('conferences');
+
+// Legacy API used by the conference site: identical path, hardened behaviour.
+Route::match(['get', 'post'], 'api/check_membership.php', MembershipCheckController::class)
+    ->middleware('throttle:20,1')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+
+// Legacy URLs -> new URLs (301). See docs/route-parity.md.
+foreach ([
+    'index.php' => '/', 'm.index.php' => '/', 'about.php' => '/about', 'contact.php' => '/contact',
+    'requirements.php' => '/membership', 'map_care.php' => '/map-care', 'icaard.php' => '/icaard',
+    'news.php' => '/news', 'news-full.php' => '/news', 'events.php' => '/events', 'event-full.php' => '/events',
+    'agm2021.php' => '/conferences', 'agm2023.php' => '/conferences', 'agm2024.php' => '/conferences',
+    'agm2025.php' => '/conferences', 'agm2025-old.php' => '/conferences', 'gallery.php' => '/conferences',
+    'newsletter2026.php' => '/news', 'webinar_haleon.php' => '/events',
+    'auth/login.php' => '/login', 'auth/register.php' => '/register', 'auth/logout.php' => '/login',
+    'auth/forgotpassword.php' => '/forgot-password',
+] as $from => $to) {
+    Route::get($from, fn () => redirect($to, 301));
+}
 
 Route::get('dashboard', function () {
     return Inertia::render('Dashboard');
