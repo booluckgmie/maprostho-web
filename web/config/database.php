@@ -42,6 +42,31 @@ return [
             'synchronous' => null,
         ],
 
+        // READ-ONLY connection to the legacy cPanel DB, used only by `php artisan legacy:import`.
+        // Use a dedicated SELECT-only MySQL user (maprosth_legacy_ro). Never the app/migrator user.
+        'legacy_vanilla' => [
+            'driver' => 'mysql',
+            'host' => env('LEGACY_DB_HOST', '127.0.0.1'),
+            'port' => env('LEGACY_DB_PORT', '3306'),
+            'database' => env('LEGACY_DB_DATABASE'),
+            'username' => env('LEGACY_DB_USERNAME'),
+            'password' => env('LEGACY_DB_PASSWORD'),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+        ],
+
+        // map_agm (conference registrations) is latin1 on the old server.
+        'legacy_agm' => [
+            'driver' => 'mysql',
+            'host' => env('LEGACY_DB_HOST', '127.0.0.1'),
+            'port' => env('LEGACY_DB_PORT', '3306'),
+            'database' => env('LEGACY_AGM_DB_DATABASE'),
+            'username' => env('LEGACY_DB_USERNAME'),
+            'password' => env('LEGACY_DB_PASSWORD'),
+            'charset' => 'latin1',
+            'collation' => 'latin1_swedish_ci',
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),

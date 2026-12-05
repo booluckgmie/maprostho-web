@@ -28,6 +28,12 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    'legacy' => [
+        // The old fixed temp password that was exposed. Accounts whose hash matches it are forced to reset.
+        // Set only in the local/server .env while running the import. Never commit it.
+        'burned_password' => env('LEGACY_BURNED_PASSWORD'),
+    ],
+
     'billplz' => [
         // sandbox: https://www.billplz-sandbox.com/api  production: https://www.billplz.com/api
         'base_url' => env('BILLPLZ_BASE_URL', 'https://www.billplz-sandbox.com/api'),

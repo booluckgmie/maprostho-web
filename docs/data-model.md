@@ -104,3 +104,23 @@ Reconciliation report after each run: row counts per table (source vs target), c
 - Privacy notice + consent wording (PDPA).
 - Who gets which role (admin vs treasurer vs editor).
 - Whether NRIC is really needed for membership/AGM, or can be collected only when required (data minimisation).
+
+## Addendum: audit log immutability (what is and is not enforced)
+
+`audit_logs` is append-only **in the application**: the `AuditLog` model throws on `update()` and `delete()`,
+and the app never issues such queries. This stops bugs and casual misuse.
+
+It is **not** enforced by the database. cPanel/MySQL on shared hosting cannot grant per-table privileges
+(`INSERT`-only on one table), so anyone holding the app's DB credentials, or a SQL injection, could still edit rows.
+Mitigations: the app DB user is separate from the migrator and the read-only legacy user; the audit table stores field
+names only (never values); and the table should be included in the nightly off-server backup so tampering is detectable.
+If MAP later moves to a VPS or managed MySQL, add a DB-level `INSERT`-only grant (or a trigger that rejects UPDATE/DELETE).
+
+## Addendum: what actually got built (2026-12-06 overnight run)
+
+- Admin panel (Filament) with mandatory authenticator-app 2FA, staff-role gate, per-area permissions,
+  masked NRIC/phone everywhere, `reveal-pii` permission with an audit entry on every reveal.
+- Member auth: new accounts are `pending` until approved, recorded consent (`consents`), 5 bad passwords = 15 min lock,
+  12-character minimum password, reset clears `must_reset_password`.
+- Not yet built: export action (planned to require `export-data` + audit entry; permission exists, no export button yet),
+  DSAR commands, retention purge job, file uploads on private disk.
