@@ -139,3 +139,12 @@ Key schema notes (vanilla_db): `user.id` PK, email NOT unique (add unique index 
 
 ## Data model (2026-12-06)
 - Secure data model designed: see `docs/data-model.md` (new DB `maprosth_app`, encrypted PII + NRIC blind index, roles/permissions, payments/receipts split, conferences normalised, audit + consent + retention, legacy importer rules). Live DBs untouched. Decisions needed from MAP are listed in section 7 of that file.
+
+## Progress 2026-12-06 (evening)
+- DONE (live server): `auth/forgotpassword.php` renamed to `forgotpassword.php.disabled` in BOTH `public_html/dev/auth/` and `public_html/auth/` (user approved). Both URLs now 404. Rollback: rename back via WinSCP. Login page link to it will 404 until new app; members needing reset must ask an admin.
+- Decision: WordPress DBs (wp537, wp953) ignored for now; focus on Laravel.
+- Server PHP: ea-php83/84/85 (and alt-php83/84/85) are installed; choose 8.3+ in cPanel MultiPHP for the new app's domain/folder. Local PC: PHP 8.3.37 (winget, php.ini with extensions) + Composer 2.11 in `%USERPROFILE%\bin`, Node 22.
+- Branch `develop` created. Laravel app scaffolded in `web/` (official Vue starter kit: Laravel 12.75, Inertia 2, Vue 3, Tailwind 4, Pest; 27 tests pass; `npm run build` OK). Breeze was tried first and dropped (stubs incompatible with Laravel 13 skeleton, maintenance mode). `composer config platform.php 8.3.0`. Added `spatie/laravel-permission`.
+- NOT in starter kit: 2FA (add laravel/fortify or equivalent), Filament admin, encrypted columns, audit log. Next build steps follow `docs/data-model.md` section 6.
+- Dev commands (from `web/`): `composer install`, `npm install`, `cp .env.example .env`, `php artisan key:generate`, `php artisan migrate` (sqlite locally), `composer run dev`, `php artisan test`.
+- `site/` = legacy redacted snapshot (reference only, never deployed). `web/` = new app. Keep real data out of both.
