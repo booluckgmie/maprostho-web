@@ -80,7 +80,7 @@ if (isset($_POST['forgot'])) {
 
     $email = $_POST['email'];
     $subject = "MAProstho Account Password Reset";
-    $body = "Dear Sir/Mdm,<br><br>Your MAProstho account password has been reset.<br><br>Kindly use this temporary password for login :<br><br><b>g786dfjsah</b><br><br><br>
+    $body = "Dear Sir/Mdm,<br><br>Your MAProstho account password has been reset.<br><br>Kindly use this temporary password for login :<br><br><b>REDACTED_TEMP_PASSWORD</b><br><br><br>
     <i>* don't forget to change your temporary password as soon as you login.</i>";
 
     $sql = "SELECT password FROM user where email='$email'";
@@ -113,7 +113,7 @@ if (isset($_POST['forgot'])) {
 
             try {
                 $mail->send();
-                $passhash = password_hash('g786dfjsah', PASSWORD_DEFAULT);
+                $passhash = password_hash('REDACTED_TEMP_PASSWORD', PASSWORD_DEFAULT);
                 $sql = "UPDATE user SET password='REDACTED' WHERE email='$email'";
                 if ($link->query($sql) === TRUE) {
                     echo '<script>window.alert("Temporary password has been sent to your email. Thanks!");</script>';

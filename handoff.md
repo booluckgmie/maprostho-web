@@ -102,6 +102,26 @@ Not yet inspected: DB schema/data, `payment.`/`aap2018.`/`events`/`events2` site
 7. `submissions.json`, DB dumps, backups stay out of git (already in .gitignore). Backups kept encrypted/offline.
 8. Admin access: strong passwords + 2FA for admin roles in new app; HTTPS only; session cookies secure/httponly.
 
+## GitHub (2026-12-06)
+- Repo `booluckgmie/maprostho-web` published from VS Code (user's signed-in account), now PRIVATE (verified: anonymous API = 404). It was public for a few minutes after first publish. Secret values were checked: none present; but the forgot-password temp password literal was missed by redaction (see URGENT). Pushes: user presses Sync in VS Code; Claude commits locally. `gh` not logged in.
+
+## URGENT security findings in LIVE site (found 2026-12-06)
+1. `auth/forgotpassword.php`: anyone who enters a member's email gets that account's password RESET to a FIXED hard-coded value (same for everyone, no token/confirmation) -> account takeover of any member or admin. The fixed value was in the repo for minutes while it was public and is in the live code: treat as burned. Also SQL built by string interpolation (`where email='$email'`) = SQL injection risk. FIX/ MITIGATE: user to approve temporarily disabling `/auth/forgotpassword.php` on live (rename) until the new app has token-based reset.
+2. SQL strings are built with variables throughout (`$link->query("... '$id'")`): assume SQL injection risk on login/admin pages. New app uses Eloquent/prepared statements.
+3. Plaintext sensitive columns in `user`: `ic` (NRIC), phones, address, MDC no. Registrations: `nric_passport`. Consider app-level encryption in new app (additive, later).
+4. Password hashing = `password_hash(PASSWORD_DEFAULT)` (bcrypt) -> directly compatible with Laravel; NO rehash needed.
+
+## DATABASES (4 in cPanel; full dumps saved in db-schema/*.sql.gz = CONTAIN PERSONAL DATA, gitignored; schema-only extracts in db-schema/schema-only/, which are the only files Claude reads)
+| DB | Tables | Used by |
+|---|---|---|
+| maprosth_vanilla_db | user, payment, posts, roles (4) | current site: members, receipts, news/events posts, admin roles (includes/config.php DB #1, admin/, auth/) |
+| maprosth_map_agm | announcements, news, payments, registrations, registrations2, test (6) | AGM registration (agm2025/, DB #2). `payments.registration_id` FK -> registrations. CHARSET latin1 (not utf8mb4): keep as is, set connection charset per DB. |
+| maprosth_wp537 | wpme_* (28; WooCommerce) | legacy WordPress site: unknown which folder (events/events2/payment?) |
+| maprosth_wp953 | wp_* (78; BuddyPress, Formidable forms, CF7 DB submits, Action Scheduler, iThemes Security). dump is 98 MB / 3.1M lines | legacy WordPress site (probably old main site /archieve or events). Holds member/submission data. |
+Key schema notes (vanilla_db): `user.id` PK, email NOT unique (add unique index later only after de-dupe check), no FKs; `roles(id,user_id)` = admin list; `posts.category` distinguishes news/events, `content` varchar(1000) limit; `payment.receipt_img` = uploaded file path; user columns: email,password,name,title,sex,organization,ad_st1,ad_st2,postcode,city,state,mtel,otel,fax,cert1/uni1/grad1,cert2/uni2/grad2,joindate,renewaldate,status,mdc_no,ic,practice,type,img.
+- OPEN: identify which cPanel site/folder uses wp537 and wp953 (check wp-config.php in events/, events2/, payment/, aap2018/, archieve/ via WinSCP, read DB_NAME only).
+- Raw .sql.gz files should move OUT of project folder to `D:\WebDev\MAP\backups\` (user decision).
+
 ## Next
 1. Create `.gitignore` (config, logs, uploads, `_pull_dev.*`, db-dumps, *.sql, *.zip).
 2. `git init` in new-setup, baseline commit of site-old content (config files templated), private GitHub repo.
