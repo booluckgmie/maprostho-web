@@ -56,7 +56,10 @@ test('missing PII key fails loudly instead of hashing with an empty key', functi
 });
 
 test('masking shows only the last four characters', function () {
-    expect(PiiIndex::mask('900101-14-5678'))->toBe('••••••••••5678')
+    expect(PiiIndex::maskIdentifier('900101-14-5678'))->toBe('900101-14-****')
+        ->and(PiiIndex::maskIdentifier('A1234567'))->toBe('A123****')
+        ->and(PiiIndex::maskIdentifier('12'))->toBe('**')
+        ->and(PiiIndex::mask('900101-14-5678'))->toBe('••••••••••5678')
         ->and(PiiIndex::mask('123'))->toBe('•••')
         ->and(PiiIndex::mask(null))->toBeNull();
 });

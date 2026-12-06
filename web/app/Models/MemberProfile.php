@@ -50,7 +50,7 @@ class MemberProfile extends Model
     /** NRIC for display: masked unless the caller was authorised to reveal it. */
     public function maskedNric(): ?string
     {
-        return \App\Support\PiiIndex::mask($this->nric);
+        return \App\Support\PiiIndex::maskIdentifier($this->nric);
     }
 
     public function maskedMobile(): ?string

@@ -68,7 +68,8 @@ test('nric is masked without reveal-pii and reveal is audited with it', function
     // treasurer: may view members, may not reveal
     $this->actingAs(staff('treasurer'));
     Livewire::test(ViewMemberProfile::class, ['record' => $profile->getRouteKey()])
-        ->assertSee('5678')
+        ->assertSee('900101-14-****')
+        ->assertDontSee('5678')
         ->assertDontSee('900101-14-5678');
     expect(AuditLog::where('action', 'pii.revealed')->count())->toBe(0);
 

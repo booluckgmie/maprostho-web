@@ -57,6 +57,6 @@ class Registration extends Model
 
     public function maskedNric(): ?string
     {
-        return \App\Support\PiiIndex::mask($this->nric_passport);
+        return \App\Support\PiiIndex::maskIdentifier($this->nric_passport);
     }
 }

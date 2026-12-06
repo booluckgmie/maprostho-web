@@ -21,6 +21,7 @@ const props = defineProps<{
         members?: { total: number; active: number; pending: number; suspended: number; lapsed: number; new_this_month: number; expiring_30d: number; expired: number };
         byCategory?: Record<string, number>;
         signups?: { labels: string[]; values: number[] };
+        recentMembers?: { id: number; name: string; member_type: string | null; status: string; joined_on: string }[];
         payments?: { paid_year: string; paid_month: string; paid_count_year: number; pending: number; failed: number };
         revenue?: { labels: string[]; values: number[] };
         registrations?: { total: number; paid: number; pending: number };
@@ -95,6 +96,20 @@ const tiles = computed(() => {
                     </div>
                 </div>
                 <div class="grid gap-4 lg:grid-cols-2">
+                    <div v-if="stats.recentMembers" :class="[card, 'lg:col-span-2']">
+                        <h3 class="mb-3 text-sm font-semibold text-slate-600">5 most recent members</h3>
+                        <ul v-if="stats.recentMembers.length" class="divide-y text-sm">
+                            <li v-for="m in stats.recentMembers" :key="m.id" class="flex items-center justify-between gap-3 py-2">
+                                <span class="font-medium">{{ m.name }}</span>
+                                <span class="flex items-center gap-3 text-slate-500">
+                                    <span class="capitalize">{{ m.member_type ?? 'Unspecified' }}</span>
+                                    <span class="rounded-full px-2 py-0.5 text-xs capitalize" :class="statusTone(m.status)">{{ m.status }}</span>
+                                    <span class="w-24 text-right">{{ fmt(m.joined_on) }}</span>
+                                </span>
+                            </li>
+                        </ul>
+                        <p v-else class="text-sm text-slate-500">No members yet.</p>
+                    </div>
                     <div v-if="stats.signups" :class="card">
                         <h3 class="mb-2 text-sm font-semibold text-slate-600">New sign-ups, last 12 months</h3>
                         <BarChart :labels="stats.signups.labels" :series="[{ name: 'Sign-ups', values: stats.signups.values, color: '#1cb3bb' }]" />

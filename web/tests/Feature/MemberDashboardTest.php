@@ -20,7 +20,7 @@ test('the dashboard shows the member their own membership, masked identifiers, r
 
     $this->actingAs($user)->get('/dashboard')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Dashboard')
-        ->where('member.nric_masked', fn ($v) => str_ends_with($v, '5678') && ! str_contains($v, '9001'))
+        ->where('member.nric_masked', fn ($v) => $v === '900101-14-****' && ! str_contains($v, '5678'))
         ->where('member.mobile_masked', fn ($v) => ! str_contains($v, '3456'))
         ->where('membership.status', 'active')
         ->has('registrations', 1)
@@ -64,4 +64,21 @@ test('staff see live aggregates from the database, limited to their permissions'
     $this->actingAs($treasurer)->get('/dashboard')->assertInertia(fn ($page) => $page
         ->where('stats.payments.paid_year', '250.00')
         ->where('stats.registrations.paid', 1));
+});
+
+test('staff dashboard lists the 5 most recent members without identifiers', function () {
+    $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+    foreach (range(1, 7) as $i) {
+        $u = User::factory()->create(['name' => "Member $i", 'status' => 'active']);
+        MemberProfile::factory()->create(['user_id' => $u->id, 'joined_on' => now()->subDays(10 - $i)->toDateString(), 'nric' => "9001011411$i$i"]);
+    }
+    $officer = User::factory()->create(['status' => 'active']);
+    $officer->assignRole('membership_officer');
+
+    $this->actingAs($officer)->get('/dashboard')->assertInertia(fn ($page) => $page
+        ->has('stats.recentMembers', 5)
+        ->where('stats.recentMembers.0.name', 'Member 7')
+        ->where('stats.recentMembers.4.name', 'Member 3')
+        ->missing('stats.recentMembers.0.email')
+        ->missing('stats.recentMembers.0.nric'));
 });

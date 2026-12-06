@@ -20,11 +20,17 @@ final class PiiField
         return auth()->user()?->can('reveal-pii') ?? false;
     }
 
+    /** NRIC / passport fields hide their last 4 characters; other identifiers keep the old mask. */
+    private static function mask(string $name, ?string $state): ?string
+    {
+        return in_array($name, ['nric', 'nric_passport'], true) ? PiiIndex::maskIdentifier($state) : PiiIndex::mask($state);
+    }
+
     public static function input(string $name, string $label): TextInput
     {
         return TextInput::make($name)
             ->label($label)
-            ->formatStateUsing(fn ($state) => self::canReveal() ? $state : PiiIndex::mask($state))
+            ->formatStateUsing(fn ($state) => self::canReveal() ? $state : self::mask($name, $state))
             // Showing the real value on an edit form is a reveal too: audit it (field name only).
             ->afterStateHydrated(function ($state, $record) use ($name) {
                 if ($record && filled($state) && self::canReveal()) {
@@ -46,7 +52,7 @@ final class PiiField
                 }
 
                 if (! self::canReveal()) {
-                    return PiiIndex::mask($state);
+                    return self::mask($name, $state);
                 }
 
                 AuditLog::record('pii.revealed', $record, [$name]);
@@ -59,6 +65,6 @@ final class PiiField
     {
         return TextColumn::make($name)
             ->label($label)
-            ->formatStateUsing(fn ($state) => PiiIndex::mask($state));
+            ->formatStateUsing(fn ($state) => self::mask($name, $state));
     }
 }

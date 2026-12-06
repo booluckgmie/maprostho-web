@@ -67,6 +67,7 @@ class DashboardController extends Controller
             $out['members'] = $s->members();
             $out['byCategory'] = $s->membersByCategory();
             $out['signups'] = $s->signupsByMonth();
+            $out['recentMembers'] = $s->recentMembers(5);
         }
         if ($user->can('payments.view')) {
             $p = $s->payments();

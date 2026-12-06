@@ -43,6 +43,24 @@ final class DashboardStats
         ];
     }
 
+    /**
+     * The newest members, by join date (falls back to account creation). Name, category, status and date only:
+     * no NRIC, phone or e-mail.
+     * @return list<array{id:int, name:string, member_type:?string, status:string, joined_on:string}>
+     */
+    public function recentMembers(int $limit = 5): array
+    {
+        return $this->memberQuery()
+            ->leftJoin('member_profiles as mp', 'mp.user_id', '=', 'users.id')
+            ->select('users.id', 'users.name', 'users.status', 'mp.member_type', DB::raw('coalesce(mp.joined_on, users.created_at) as joined'))
+            ->orderByDesc('joined')->orderByDesc('users.id')
+            ->limit($limit)->get()
+            ->map(fn ($u) => [
+                'id' => (int) $u->id, 'name' => (string) $u->name, 'member_type' => $u->member_type,
+                'status' => (string) $u->status, 'joined_on' => CarbonImmutable::parse($u->joined)->toDateString(),
+            ])->all();
+    }
+
     /** @return array<string,int> member_type => count (blank types grouped as "Unspecified") */
     public function membersByCategory(): array
     {

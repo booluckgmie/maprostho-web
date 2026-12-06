@@ -7,7 +7,7 @@ use Filament\Widgets\ChartWidget;
 
 class RegistrationsByConferenceChart extends ChartWidget
 {
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 6;
 
     protected ?string $heading = 'Registrations per conference';
 

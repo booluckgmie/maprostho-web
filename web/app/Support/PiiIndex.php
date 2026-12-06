@@ -67,4 +67,26 @@ class PiiIndex
 
         return str_repeat('•', $length - $visible).mb_substr($value, -$visible);
     }
+
+    /**
+     * Mask an NRIC / passport number: the LAST 4 characters become "*", the rest stays as typed.
+     * "900101-14-5678" => "900101-14-****", "A1234567" => "A123****". Dashes/spaces are not counted.
+     */
+    public static function maskIdentifier(?string $value, int $hidden = 4): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $seen = 0;
+        $chars = mb_str_split($value);
+        for ($i = count($chars) - 1; $i >= 0 && $seen < $hidden; $i--) {
+            if (preg_match('/[A-Za-z0-9]/', $chars[$i])) {
+                $chars[$i] = '*';
+                $seen++;
+            }
+        }
+
+        return implode('', $chars);
+    }
 }

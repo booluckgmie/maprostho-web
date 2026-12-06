@@ -92,13 +92,19 @@ final class LegacyImporter
 
             $user = User::withTrashed()->firstOrNew(['legacy_user_id' => $row->id]);
             $user->forceFill([
+                'legacy_user_id' => $row->id, // not mass-assignable, so firstOrNew() alone never stored it
                 'name' => trim((string) $row->name) ?: $email,
                 'email' => $email,
                 // the `hashed` cast leaves an existing bcrypt hash untouched
                 'password' => $usable ? $row->password : Hash::make(Str::random(40)),
                 'status' => $this->mapStatus($row->status),
                 'must_reset_password' => ! $usable,
-            ])->save();
+            ]);
+            // Keep the original sign-up time so "recent members" is meaningful (legacy joindate is empty).
+            if (! $user->exists && ($created = $this->date($row->created_at ?? null))) {
+                $user->created_at = $created;
+            }
+            $user->save();
 
             // via the relation: user_id is deliberately not mass-assignable on MemberProfile
             $profile = $user->profile()->updateOrCreate([], [
