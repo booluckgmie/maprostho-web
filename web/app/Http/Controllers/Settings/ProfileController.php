@@ -21,6 +21,22 @@ class ProfileController extends Controller
         return Inertia::render('settings/Profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            // Own record only; identifiers are masked.
+            'member' => (function () use ($request) {
+                $user = $request->user();
+                $profile = $user->profile;
+
+                return [
+                    'status' => $user->status,
+                    'member_type' => $profile?->member_type,
+                    'mdc_no' => $profile?->mdc_no,
+                    'organization' => $profile?->organization,
+                    'nric_masked' => $profile?->maskedNric(),
+                    'mobile_masked' => $profile?->maskedMobile(),
+                    'joined_on' => $profile?->joined_on?->toDateString(),
+                    'renewal_due_on' => $profile?->renewal_due_on?->toDateString(),
+                ];
+            })(),
         ]);
     }
 

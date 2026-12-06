@@ -20,7 +20,7 @@ const currentPath = window.location.pathname;
 </script>
 
 <template>
-    <div class="px-4 py-6">
+    <div class="mx-auto w-full max-w-5xl px-4 py-6">
         <Heading title="Settings" description="Manage your profile and account settings" />
 
         <div class="flex flex-col space-y-8 md:space-y-0 lg:flex-row lg:space-x-12 lg:space-y-0">
@@ -30,7 +30,7 @@ const currentPath = window.location.pathname;
                         v-for="item in sidebarNavItems"
                         :key="item.href"
                         variant="ghost"
-                        :class="['w-full justify-start', { 'bg-muted': currentPath === item.href }]"
+                        :class="['w-full justify-start', { 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground': currentPath === item.href }]"
                         as-child
                     >
                         <Link :href="item.href">
@@ -42,8 +42,8 @@ const currentPath = window.location.pathname;
 
             <Separator class="my-6 md:hidden" />
 
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
+            <div class="flex-1 md:max-w-3xl">
+                <section class="max-w-2xl space-y-8">
                     <slot />
                 </section>
             </div>

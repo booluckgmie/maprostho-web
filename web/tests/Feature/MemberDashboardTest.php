@@ -82,3 +82,14 @@ test('staff dashboard lists the 5 most recent members without identifiers', func
         ->missing('stats.recentMembers.0.email')
         ->missing('stats.recentMembers.0.nric'));
 });
+
+test('the profile page shows the member their own masked details and links back to the main site data', function () {
+    $user = User::factory()->create(['status' => 'active']);
+    MemberProfile::factory()->create(['user_id' => $user->id, 'nric' => '900101-14-5678', 'mobile' => '012-3456789', 'member_type' => 'ordinary']);
+
+    $this->actingAs($user)->get('/settings/profile')->assertOk()->assertInertia(fn ($page) => $page
+        ->component('settings/Profile')
+        ->where('member.member_type', 'ordinary')
+        ->where('member.nric_masked', '900101-14-****')
+        ->where('member.mobile_masked', fn ($v) => ! str_contains($v, '3456')));
+});

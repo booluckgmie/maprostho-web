@@ -2,6 +2,8 @@
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItemType } from '@/types';
+import { Link } from '@inertiajs/vue3';
+import { Globe } from 'lucide-vue-next';
 
 defineProps<{
     breadcrumbs?: BreadcrumbItemType[];
@@ -34,5 +36,8 @@ defineProps<{
                 </Breadcrumb>
             </template>
         </div>
+        <Link href="/" class="ml-auto inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-white px-3 py-1.5 text-sm font-medium text-primary shadow-sm transition hover:bg-accent">
+            <Globe class="size-4" /> <span class="hidden sm:inline">Main website</span>
+        </Link>
     </header>
 </template>
