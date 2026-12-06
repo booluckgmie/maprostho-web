@@ -46,9 +46,7 @@ foreach ([
     Route::get($from, fn () => redirect($to, 301));
 }
 
-Route::get('dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('dashboard', \App\Http\Controllers\DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 // Billplz webhook: new path + legacy paths (a 301 would drop the POST body, so these are real routes).
 Route::post('webhooks/billplz', \App\Http\Controllers\BillplzCallbackController::class)->name('billplz.callback');

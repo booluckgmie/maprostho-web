@@ -18,7 +18,8 @@ return [
                 'Encourage study, research and practice of prosthodontics and related disciplines.',
                 'Provide outreach services to communities in need.',
             ]],
-            ['heading' => 'Logo', 'body' => 'The three crowns represent unity among members for continuous prosthodontic education and development.'],
+            ['heading' => 'Logo', 'body' => 'The three crowns represent unity among members for continuous prosthodontic education and development.',
+                'images' => [['src' => '/img/logo3.svg', 'alt' => 'Malaysian Association for Prosthodontics logo: three crowns']]],
         ],
     ],
 
@@ -77,6 +78,11 @@ return [
         'title' => 'ICAARD',
         'sections' => [
             ['heading' => 'Status', 'body' => 'New intakes are currently on hold. Follow our social media for updates on when registration reopens.'],
+            ['heading' => 'Programme', 'body' => 'International Certification in Advanced Aesthetic and Restorative Dentistry.',
+                'images' => [
+                    ['src' => '/img/ref/icaard1.jpg', 'alt' => 'ICAARD programme brochure: course overview, faculty, curriculum, contacts and fees'],
+                    ['src' => '/img/ref/icaard2.jpg', 'alt' => 'ICAARD programme brochure, second page'],
+                ]],
         ],
     ],
 

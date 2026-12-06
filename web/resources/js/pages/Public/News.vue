@@ -8,6 +8,13 @@ defineProps<{ posts: { data: { title: string; slug: string; published_at: string
 <template>
     <PublicLayout title="News">
         <h1 class="mb-6 text-3xl font-bold">News</h1>
+        <figure class="mb-8 flex flex-col gap-4 rounded-xl border p-4 sm:flex-row sm:items-center">
+            <img src="/img/ref/MAPNewsletterJan2026.jpg" alt="MAP newsletter, January 2026, cover" loading="lazy" width="300" class="h-auto w-full max-w-[220px] rounded-lg border" />
+            <figcaption>
+                <div class="text-lg font-semibold">MAP Newsletter, January 2026</div>
+                <p class="mt-1 text-sm text-slate-600">The latest issue of the Association's newsletter.</p>
+            </figcaption>
+        </figure>
         <ul class="divide-y">
             <li v-for="p in posts.data" :key="p.slug" class="py-3"><Link :href="`/news/${p.slug}`" class="font-medium text-brand-700 hover:underline">{{ p.title }}</Link></li>
         </ul>

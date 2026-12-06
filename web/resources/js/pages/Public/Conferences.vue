@@ -15,5 +15,9 @@ defineProps<{ conferences: { name: string; slug: string; year: number; status: s
                 <Link v-if="c.status === 'open'" :href="`/conferences/${c.slug}/register`" class="mt-2 inline-block rounded bg-leaf-600 hover:bg-leaf-700 px-3 py-1.5 text-sm text-white">Register</Link>
             </li>
         </ul>
+        <figure class="mt-8">
+            <h2 class="mb-3 text-xl font-semibold">Past conference</h2>
+            <img src="/img/ref/promo_ugAGM2023.jpeg" alt="Promotional poster for the MAP Annual General Meeting 2023" loading="lazy" class="h-auto w-full max-w-md rounded-xl border" />
+        </figure>
     </PublicLayout>
 </template>

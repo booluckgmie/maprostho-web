@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Decorative 3D hero: three glass molar crowns (the MAP logo is three crowns) in the logo's teal and green.
+ * Decorative fixed full-page 3D background: three glass molar crowns (the MAP logo is three crowns) in the logo's teal and green.
  * - Slow rotation, cursor parallax (mouse only), scroll-scrubbed camera via GSAP ScrollTrigger.
  * - Rendering pauses when the hero is off screen or the tab is hidden.
  * - prefers-reduced-motion: one static frame, no loop, no scrub. No WebGL: renders nothing (CSS gradient stays).
@@ -91,7 +91,7 @@ onMounted(async () => {
 
     // State animated by GSAP (scroll) and the pointer
     const cam = { z: 9, x: 0, y: 0, ry: 0 };
-    let baseZ = 9, offsetX = 0;
+    let baseZ = 9, offsetX = 0, offsetY = 0;
     const target = { x: 0, y: 0 }, mouse = { x: 0, y: 0 };
     let scrollActive = false;
 
@@ -102,8 +102,9 @@ onMounted(async () => {
         camera.updateProjectionMatrix();
         const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
         // Fit the trio (half-width ~3.4) horizontally; on wide screens shift it right so the text on the left stays clear.
-        baseZ = Math.max(8, 3.9 / (tanHalf * Math.min(camera.aspect, 1.6)));
-        offsetX = camera.aspect > 1.3 ? 2.8 : 0;
+        baseZ = Math.max(11, 3.9 / (tanHalf * Math.min(camera.aspect, 1.6)));
+        offsetX = camera.aspect > 1.3 ? 3.0 : 0;
+        offsetY = camera.aspect > 1.3 ? 0 : -2.6; // on phones, sit below the hero text
         if (!scrollActive) cam.z = baseZ;
         if (!running) drawStatic();
     }
@@ -112,7 +113,7 @@ onMounted(async () => {
         camera.position.set(cam.x + mouse.x * 0.3, cam.y - mouse.y * 0.2, cam.z);
         camera.lookAt(cam.x * 0.3, cam.y * 0.3, 0);
         group.rotation.y = cam.ry;
-        group.position.x = offsetX + mouse.x * 0.2;
+        group.position.set(offsetX + mouse.x * 0.2, offsetY, 0);
     }
 
     let tween: gsap.core.Timeline | null = null;
@@ -121,10 +122,10 @@ onMounted(async () => {
         gsap.registerPlugin(ScrollTrigger);
         scrollActive = true;
         cam.z = baseZ;
-        // While the hero scrolls out of view: push in, drift, and turn the trio.
+        // Across the whole page scroll: push in, drift, and turn the trio.
         tween = gsap.timeline({
             defaults: { ease: 'none' },
-            scrollTrigger: { trigger: el!.parentElement, start: 'top top', end: 'bottom top', scrub: 1, invalidateOnRefresh: true },
+            scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true },
         }).to(cam, { z: () => baseZ * 0.62, x: -0.8, y: -0.25, ry: 1.1 });
     }
 
@@ -182,5 +183,5 @@ onBeforeUnmount(() => dispose?.());
 </script>
 
 <template>
-    <div ref="host" class="pointer-events-none absolute inset-0 opacity-40 sm:opacity-60 lg:opacity-100" aria-hidden="true" />
+    <div ref="host" class="pointer-events-none fixed inset-0 z-0" aria-hidden="true" />
 </template>

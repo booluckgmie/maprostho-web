@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { Link } from '@inertiajs/vue3';
-import { defineAsyncComponent } from 'vue';
-
-const HeroScene = defineAsyncComponent(() => import('@/components/HeroScene.vue'));
 
 defineProps<{
     news: { title: string; slug: string; published_at: string }[];
@@ -24,10 +21,9 @@ const d = (v: string) => (v ? new Date(v).toLocaleDateString('en-MY', { dateStyl
 </script>
 
 <template>
-    <PublicLayout>
-        <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-800 to-brand-600 px-6 py-16 text-white md:py-24">
-            <HeroScene />
-            <div class="relative z-10 lg:max-w-[48%]">
+    <PublicLayout :panel="false">
+        <section class="flex min-h-[70vh] items-center px-2 py-12 text-white md:px-6">
+            <div class="lg:max-w-[48%]">
             <h1 class="text-3xl font-bold md:text-4xl xl:text-5xl">Malaysian Association for Prosthodontics</h1>
             <p class="mt-3 max-w-2xl text-xl italic text-brand-100">"Your Journey to Prosthodontic Excellence Begins Here"</p>
             <p class="mt-3 max-w-2xl text-brand-100">Also known as Persatuan Prostodontik Malaysia. Advancing the art and science of prosthodontics through education, research and the highest standards of patient care.</p>
@@ -37,7 +33,8 @@ const d = (v: string) => (v ? new Date(v).toLocaleDateString('en-MY', { dateStyl
             </div>
         </div>
         </section>
-        <div class="mt-10 grid gap-4 md:grid-cols-3">
+        <div class="rounded-2xl bg-white/90 p-6 shadow-xl backdrop-blur-md md:p-8">
+        <div class="grid gap-4 md:grid-cols-3">
             <div v-for="c in cards" :key="c.title" class="rounded-xl border p-5">
                 <h2 class="mb-1 text-lg font-semibold">{{ c.title }}</h2>
                 <p class="mb-3 text-sm text-slate-600 dark:text-slate-400">{{ c.text }}</p>
@@ -72,5 +69,6 @@ const d = (v: string) => (v ? new Date(v).toLocaleDateString('en-MY', { dateStyl
             </div>
             <Link href="/register" class="mt-4 inline-block rounded bg-leaf-600 hover:bg-leaf-700 px-4 py-2 font-semibold text-white">Sign up</Link>
         </section>
+        </div>
     </PublicLayout>
 </template>
