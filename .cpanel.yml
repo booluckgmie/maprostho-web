@@ -1,0 +1,16 @@
+---
+# cPanel > Git Version Control > "Deploy HEAD Commit" runs these tasks from the repository folder.
+# The Laravel app lives in web/. It is copied to DEPLOYPATH; the subdomain's document root must be DEPLOYPATH/public.
+# Kept across deploys: .env (secrets), storage/ (logs, uploads, sessions), vendor/ (rebuilt by composer below).
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/new.maprostho.com.my
+    # Check the PHP binary name in cPanel > MultiPHP Manager / Terminal: ls /opt/cpanel | grep ea-php
+    - export PHP=/usr/local/bin/ea-php83
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/rsync -a --delete --exclude='/.env' --exclude='/storage/' --exclude='/vendor/' --exclude='/bootstrap/cache/' web/ $DEPLOYPATH/
+    - /bin/mkdir -p $DEPLOYPATH/storage/app/public $DEPLOYPATH/storage/framework/cache/data $DEPLOYPATH/storage/framework/sessions $DEPLOYPATH/storage/framework/views $DEPLOYPATH/storage/logs $DEPLOYPATH/bootstrap/cache
+    - cd $DEPLOYPATH && $PHP $(command -v composer || echo /opt/cpanel/composer/bin/composer) install --no-dev --optimize-autoloader --no-interaction
+    - cd $DEPLOYPATH && $PHP artisan migrate --force
+    - cd $DEPLOYPATH && $PHP artisan storage:link || true
+    - cd $DEPLOYPATH && $PHP artisan optimize:clear && $PHP artisan config:cache && $PHP artisan route:cache && $PHP artisan view:cache
