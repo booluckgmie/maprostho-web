@@ -77,11 +77,11 @@ const submit = () => {
                     </div>
                     <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
                         <div v-for="[label, value] in details" :key="label">
-                            <dt class="text-xs uppercase tracking-wide text-slate-400">{{ label }}</dt>
+                            <dt class="text-xs uppercase tracking-wide text-slate-500">{{ label }}</dt>
                             <dd class="font-medium capitalize text-slate-800" :class="label.startsWith('NRIC') || label === 'Mobile' ? 'font-mono normal-case' : ''">{{ value }}</dd>
                         </div>
                     </dl>
-                    <p class="mt-4 text-xs text-slate-400">To change your category, MDC number or other membership details, contact the secretariat.</p>
+                    <p class="mt-4 text-xs text-slate-500">To change your category, MDC number or other membership details, contact the secretariat.</p>
                 </div>
             </div>
 

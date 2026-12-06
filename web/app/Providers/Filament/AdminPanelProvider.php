@@ -37,8 +37,21 @@ class AdminPanelProvider extends PanelProvider
                 AppAuthentication::make()->recoverable(),
             ], isRequired: ! DevAutoLoginAdmin::enabled())
             ->darkMode(false) // light only
+            ->brandLogo(fn () => view('filament.brand'))
+            ->brandLogoHeight('2.25rem')
+            ->favicon('/img/faviconMAP.png')
+            ->font('Instrument Sans', provider: \Filament\FontProviders\BunnyFontProvider::class)
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups(['Membership', 'Conferences & payments', 'Content'])
+            ->renderHook(\Filament\View\PanelsRenderHook::HEAD_END, fn () => view('filament.theme'))
+            // MAP teal. Shade 600 is what buttons use; it has 4.8:1 contrast with white text.
             ->colors([
-                'primary' => Color::Teal,
+                'primary' => [
+                    50 => '#effafa', 100 => '#d5f1f2', 200 => '#aee3e6', 300 => '#7bced3', 400 => '#3fb5bd',
+                    500 => '#1c99a1', 600 => '#0f7f87', 700 => '#0b6f76', 800 => '#0a5a60', 900 => '#0a4a50', 950 => '#05272b',
+                ],
+                'success' => Color::Green,
+                'warning' => Color::Amber,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

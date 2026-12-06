@@ -88,15 +88,15 @@ const tiles = computed(() => {
                             <h1 class="font-serif text-2xl font-semibold leading-tight">{{ member.name }}</h1>
                             <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
                                 <span class="rounded-full bg-white/15 px-2.5 py-0.5 capitalize">{{ member.member_type ?? 'Member' }}</span>
-                                <span class="rounded-full px-2.5 py-0.5 capitalize" :class="member.status === 'active' ? 'bg-leaf-500/90 text-white' : 'bg-amber-400 text-amber-950'">{{ member.status }}</span>
-                                <span class="text-white/60">{{ member.email }}</span>
+                                <span class="rounded-full px-2.5 py-0.5 capitalize" :class="member.status === 'active' ? 'bg-leaf-700 text-white' : 'bg-amber-400 text-amber-950'">{{ member.status }}</span>
+                                <span class="text-white/85">{{ member.email }}</span>
                             </div>
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <Link href="/" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-800 shadow transition hover:bg-ivory-100">Main website</Link>
                         <Link href="/settings/profile" class="rounded-full border border-white/40 px-4 py-2 text-sm font-semibold transition hover:bg-white/10">My profile</Link>
-                        <a v-if="isStaff" href="/admin" class="rounded-full bg-leaf-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-leaf-600">Admin panel</a>
+                        <a v-if="isStaff" href="/admin" class="rounded-full bg-leaf-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-leaf-800">Admin panel</a>
                     </div>
                 </div>
             </div>

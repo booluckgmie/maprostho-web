@@ -16,31 +16,17 @@ class PostsTable
     {
         return $table
             ->columns([
-                TextColumn::make('type')
-                    ->searchable(),
-                TextColumn::make('title')
-                    ->searchable(),
-                TextColumn::make('slug')
-                    ->searchable(),
-                ImageColumn::make('cover_image'),
-                TextColumn::make('status')
-                    ->searchable(),
-                TextColumn::make('published_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('author.name')
-                    ->searchable(),
-                TextColumn::make('legacy_source')
-                    ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('title')->searchable()->weight('semibold')->wrap()->limit(80),
+                TextColumn::make('type')->badge()->color('info')->formatStateUsing(fn ($state) => ucfirst((string) $state))->searchable(),
+                TextColumn::make('status')->searchable()->badge()->color(fn (?string $state) => match ($state) { 'active', 'paid', 'published', 'open', 'approved' => 'success', 'pending', 'draft' => 'warning', 'failed', 'suspended', 'cancelled' => 'danger', default => 'gray' })->formatStateUsing(fn ($state) => ucfirst((string) $state)),
+                TextColumn::make('published_at')->label('Published')->dateTime('d M Y')->sortable(),
+                TextColumn::make('author.name')->label('Author')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('slug')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->striped()
+            ->defaultSort('published_at', 'desc')
+            ->paginationPageOptions([10, 25, 50])
             ->filters([
                 //
             ])

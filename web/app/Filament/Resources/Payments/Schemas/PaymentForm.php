@@ -6,6 +6,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class PaymentForm
@@ -13,7 +14,9 @@ class PaymentForm
     public static function configure(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
+                Section::make('Payment details')->icon('heroicon-o-banknotes')->columns(2)->schema([
                 TextInput::make('uuid')
                     ->label('UUID')
                     ->required(),
@@ -37,6 +40,7 @@ class PaymentForm
                 DateTimePicker::make('paid_at'),
                 DateTimePicker::make('callback_verified_at'),
                 TextInput::make('legacy_source'),
+            ]),
             ]);
     }
 }

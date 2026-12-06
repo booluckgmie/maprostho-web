@@ -15,35 +15,18 @@ class ConferencesTable
     {
         return $table
             ->columns([
-                TextColumn::make('slug')
-                    ->searchable(),
-                TextColumn::make('year')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('name')
-                    ->searchable(),
-                TextColumn::make('starts_on')
-                    ->date()
-                    ->sortable(),
-                TextColumn::make('ends_on')
-                    ->date()
-                    ->sortable(),
-                TextColumn::make('venue')
-                    ->searchable(),
-                TextColumn::make('status')
-                    ->searchable(),
-                TextColumn::make('registration_closes_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('name')->searchable()->weight('semibold')->description(fn ($record) => $record->venue),
+                TextColumn::make('year')->sortable()->badge()->color('info'),
+                TextColumn::make('starts_on')->label('Starts')->date('d M Y')->sortable(),
+                TextColumn::make('ends_on')->label('Ends')->date('d M Y')->sortable(),
+                TextColumn::make('status')->searchable()->badge()->color(fn (?string $state) => match ($state) { 'active', 'paid', 'published', 'open', 'approved' => 'success', 'pending', 'draft' => 'warning', 'failed', 'suspended', 'cancelled' => 'danger', default => 'gray' })->formatStateUsing(fn ($state) => ucfirst((string) $state)),
+                TextColumn::make('registration_closes_at')->label('Registration closes')->dateTime('d M Y, H:i')->sortable(),
+                TextColumn::make('slug')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->striped()
+            ->defaultSort('year', 'desc')
+            ->paginationPageOptions([10, 25, 50])
             ->filters([
                 //
             ])

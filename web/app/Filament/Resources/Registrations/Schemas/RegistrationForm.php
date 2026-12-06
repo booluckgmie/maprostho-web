@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Registrations\Schemas;
 use App\Filament\Support\PiiField;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class RegistrationForm
@@ -12,7 +13,9 @@ class RegistrationForm
     public static function configure(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
+                Section::make('Registration details')->icon('heroicon-o-clipboard-document-check')->columns(2)->schema([
                 Select::make('conference_id')
                     ->relationship('conference', 'name')
                     ->required(),
@@ -42,6 +45,7 @@ class RegistrationForm
                 TextInput::make('dietary_requirements'),
                 TextInput::make('supporting_document_path'),
                 TextInput::make('legacy_source'),
+            ]),
             ]);
     }
 }

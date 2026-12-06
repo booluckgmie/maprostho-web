@@ -7,6 +7,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class PostForm
@@ -14,7 +15,9 @@ class PostForm
     public static function configure(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
+                Section::make('Post content')->icon('heroicon-o-newspaper')->columns(2)->schema([
                 TextInput::make('type')
                     ->required()
                     ->default('news'),
@@ -34,6 +37,7 @@ class PostForm
                 Select::make('author_id')
                     ->relationship('author', 'name'),
                 TextInput::make('legacy_source'),
+            ]),
             ]);
     }
 }

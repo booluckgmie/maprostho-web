@@ -74,7 +74,8 @@ class MemberProfileInfolist
         $initials = collect(preg_split('/\s+/', trim($name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') ?: 'M';
         $type = e(ucfirst((string) ($record->member_type ?: 'member')));
         $status = (string) ($record->user?->status ?? '');
-        $statusColour = $status === 'active' ? '#3fb248' : ($status === 'pending' ? '#f59e0b' : '#94a3b8');
+        // white on #1e7a2b = 5.6:1, dark ink on amber = 8:1, white on slate #475569 = 7.6:1
+        [$statusColour, $statusText] = match ($status) { 'active' => ['#1e7a2b', '#ffffff'], 'pending' => ['#f59e0b', '#2b1d00'], default => ['#475569', '#ffffff'] };
         $since = $record->joined_on ? 'Member since '.$record->joined_on->format('M Y') : 'Join date not recorded';
 
         return '<div style="position:relative;overflow:hidden;border-radius:16px;padding:24px 28px;color:#fff;background:linear-gradient(120deg,#05272b 0%,#0b6f76 60%,#1cb3bb 100%);display:flex;align-items:center;gap:20px">'
@@ -85,8 +86,8 @@ class MemberProfileInfolist
             .'<div style="font-size:22px;font-weight:600;line-height:1.2">'.e($name).'</div>'
             .'<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px">'
             .'<span style="background:rgba(255,255,255,.18);padding:3px 10px;border-radius:99px">'.$type.'</span>'
-            .($status !== '' ? '<span style="background:'.$statusColour.';padding:3px 10px;border-radius:99px;text-transform:capitalize">'.e($status).'</span>' : '')
-            .'<span style="opacity:.75">'.e($since).'</span>'
+            .($status !== '' ? '<span style="background:'.$statusColour.';color:'.$statusText.';padding:3px 10px;border-radius:99px;text-transform:capitalize">'.e($status).'</span>' : '')
+            .'<span style="color:#e3f1f2">'.e($since).'</span>'
             .'</div></div></div>';
     }
 }

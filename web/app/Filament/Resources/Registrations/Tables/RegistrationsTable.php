@@ -16,48 +16,19 @@ class RegistrationsTable
     {
         return $table
             ->columns([
-                TextColumn::make('conference.name')
-                    ->searchable(),
-                TextColumn::make('user.name')
-                    ->searchable(),
-                TextColumn::make('title')
-                    ->searchable(),
-                TextColumn::make('full_name')
-                    ->searchable(),
-                PiiField::column('nric_passport', 'NRIC / Passport'),
-                TextColumn::make('email')
-                    ->label('Email address')
-                    ->searchable(),
-                TextColumn::make('institution')
-                    ->searchable(),
-                TextColumn::make('mdc_registration')
-                    ->searchable(),
-                TextColumn::make('feeCategory.name')
-                    ->searchable(),
-                TextColumn::make('amount_cents')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('status')
-                    ->searchable(),
-                TextColumn::make('participant_type')
-                    ->searchable(),
-                TextColumn::make('meal_preference')
-                    ->searchable(),
-                TextColumn::make('dietary_requirements')
-                    ->searchable(),
-                TextColumn::make('supporting_document_path')
-                    ->searchable(),
-                TextColumn::make('legacy_source')
-                    ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('full_name')->label('Name')->searchable()->weight('semibold')->description(fn ($record) => $record->email),
+                TextColumn::make('conference.name')->label('Conference')->searchable()->badge()->color('info'),
+                TextColumn::make('feeCategory.name')->label('Category')->placeholder('-'),
+                TextColumn::make('amount_cents')->label('Amount')->money('MYR', divideBy: 100)->sortable()->alignEnd(),
+                TextColumn::make('status')->searchable()->badge()->color(fn (?string $state) => match ($state) { 'active', 'paid', 'published', 'open', 'approved' => 'success', 'pending', 'draft' => 'warning', 'failed', 'suspended', 'cancelled' => 'danger', default => 'gray' })->formatStateUsing(fn ($state) => ucfirst((string) $state)),
+                TextColumn::make('institution')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('mdc_registration')->label('MDC no.')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                PiiField::column('nric_passport', 'NRIC / Passport')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->label('Registered')->dateTime('d M Y')->sortable(),
             ])
+            ->striped()
+            ->defaultSort('created_at', 'desc')
+            ->paginationPageOptions([10, 25, 50])
             ->filters([
                 //
             ])

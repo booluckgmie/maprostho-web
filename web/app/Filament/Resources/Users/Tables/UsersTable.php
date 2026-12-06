@@ -18,43 +18,20 @@ class UsersTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')
-                    ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email address')
-                    ->searchable(),
-                TextColumn::make('email_verified_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('status')
-                    ->searchable(),
-                TextColumn::make('last_login_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('last_login_ip')
-                    ->searchable(),
-                TextColumn::make('failed_login_count')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('locked_until')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('legacy_user_id')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('deleted_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('name')->searchable()->weight('semibold')->description(fn ($record) => $record->email),
+                TextColumn::make('status')->searchable()->badge()->color(fn (?string $state) => match ($state) { 'active', 'paid', 'published', 'open', 'approved' => 'success', 'pending', 'draft' => 'warning', 'failed', 'suspended', 'cancelled' => 'danger', default => 'gray' })->formatStateUsing(fn ($state) => ucfirst((string) $state)),
+                TextColumn::make('roles.name')->label('Role')->badge()->color('info')->formatStateUsing(fn ($state) => ucwords(str_replace('_', ' ', (string) $state)))->placeholder('Member'),
+                TextColumn::make('last_login_at')->label('Last login')->since()->sortable()->placeholder('Never'),
+                TextColumn::make('created_at')->label('Joined')->date('d M Y')->sortable(),
+                TextColumn::make('email_verified_at')->label('Verified')->dateTime('d M Y')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('failed_login_count')->label('Failed logins')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('locked_until')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('legacy_user_id')->label('Old site ID')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('deleted_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->striped()
+            ->defaultSort('created_at', 'desc')
+            ->paginationPageOptions([10, 25, 50])
             ->filters([
                 TrashedFilter::make(),
             ])

@@ -15,44 +15,19 @@ class PaymentsTable
     {
         return $table
             ->columns([
-                TextColumn::make('uuid')
-                    ->label('UUID')
-                    ->searchable(),
-                TextColumn::make('user.name')
-                    ->searchable(),
-                TextColumn::make('payable_type')
-                    ->searchable(),
-                TextColumn::make('payable_id')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('provider')
-                    ->searchable(),
-                TextColumn::make('provider_bill_id')
-                    ->searchable(),
-                TextColumn::make('amount_cents')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('currency')
-                    ->searchable(),
-                TextColumn::make('status')
-                    ->searchable(),
-                TextColumn::make('paid_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('callback_verified_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('legacy_source')
-                    ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('user.name')->label('Member')->searchable()->weight('semibold')->placeholder('-'),
+                TextColumn::make('amount_cents')->label('Amount')->money('MYR', divideBy: 100)->sortable()->alignEnd(),
+                TextColumn::make('status')->searchable()->badge()->color(fn (?string $state) => match ($state) { 'active', 'paid', 'published', 'open', 'approved' => 'success', 'pending', 'draft' => 'warning', 'failed', 'suspended', 'cancelled' => 'danger', default => 'gray' })->formatStateUsing(fn ($state) => ucfirst((string) $state)),
+                TextColumn::make('paid_at')->label('Paid')->dateTime('d M Y, H:i')->sortable()->placeholder('-'),
+                TextColumn::make('provider')->badge()->color('gray')->formatStateUsing(fn ($state) => ucfirst((string) $state))->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('payable_type')->label('For')->formatStateUsing(fn ($state) => class_basename((string) $state))->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('provider_bill_id')->label('Bill ID')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('uuid')->label('Reference')->searchable()->copyable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->striped()
+            ->defaultSort('created_at', 'desc')
+            ->paginationPageOptions([10, 25, 50])
             ->filters([
                 //
             ])

@@ -16,46 +16,20 @@ class MemberProfilesTable
     {
         return $table
             ->columns([
-                TextColumn::make('user.name')
-                    ->searchable(),
-                TextColumn::make('title')
-                    ->searchable(),
-                TextColumn::make('full_name')
-                    ->searchable(),
-                TextColumn::make('sex')
-                    ->searchable(),
-                TextColumn::make('organization')
-                    ->searchable(),
-                TextColumn::make('practice')
-                    ->searchable(),
-                TextColumn::make('member_type')
-                    ->searchable(),
-                TextColumn::make('mdc_no')
-                    ->searchable(),
-                PiiField::column('nric', 'NRIC'),
-                TextColumn::make('postcode')
-                    ->searchable(),
-                TextColumn::make('city')
-                    ->searchable(),
-                TextColumn::make('state')
-                    ->searchable(),
-                TextColumn::make('joined_on')
-                    ->date()
-                    ->sortable(),
-                TextColumn::make('renewal_due_on')
-                    ->date()
-                    ->sortable(),
-                TextColumn::make('avatar_path')
-                    ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('full_name')->label('Name')->searchable()->weight('semibold')->description(fn ($record) => $record->user?->email),
+                TextColumn::make('member_type')->label('Category')->badge()->color('success')->formatStateUsing(fn ($state) => ucfirst((string) $state))->placeholder('-')->searchable(),
+                TextColumn::make('user.status')->label('Status')->badge()->color(fn (?string $state) => match ($state) { 'active' => 'success', 'pending' => 'warning', 'suspended' => 'danger', default => 'gray' })->formatStateUsing(fn ($state) => ucfirst((string) $state)),
+                TextColumn::make('organization')->searchable()->placeholder('-')->limit(40),
+                TextColumn::make('renewal_due_on')->label('Renewal due')->date('d M Y')->sortable()->placeholder('-'),
+                TextColumn::make('mdc_no')->label('MDC no.')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                PiiField::column('nric', 'NRIC')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('city')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('state')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('joined_on')->label('Member since')->date('d M Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->striped()
+            ->defaultSort('full_name', 'asc')
+            ->paginationPageOptions([10, 25, 50])
             ->filters([
                 //
             ])

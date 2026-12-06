@@ -69,7 +69,7 @@ const mon = (v: string) => new Date(v).toLocaleDateString('en-MY', { month: 'sho
         <!-- PILLARS -->
         <section id="pillars" class="relative bg-white py-20">
             <div class="mx-auto max-w-6xl px-4">
-                <p class="text-xs font-semibold uppercase tracking-[0.25em] text-brand-600">What we do</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.25em] text-brand-700">What we do</p>
                 <h2 class="mt-3 max-w-2xl font-serif text-3xl font-semibold tracking-tight md:text-4xl">A professional home for prosthodontists in Malaysia.</h2>
                 <div class="mt-12 grid gap-10 md:grid-cols-3">
                     <article v-for="p in pillars" :key="p.title">
@@ -89,7 +89,7 @@ const mon = (v: string) => new Date(v).toLocaleDateString('en-MY', { month: 'sho
             <div class="mx-auto grid max-w-6xl items-stretch md:grid-cols-2">
                 <div class="min-h-64 md:min-h-[26rem]"><ImagePlaceholder label="Conference photo" /></div>
                 <div class="flex flex-col justify-center px-6 py-14 md:px-12">
-                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-brand-600">{{ conference ? 'Registration open' : 'Annual conference' }}</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-brand-700">{{ conference ? 'Registration open' : 'Annual conference' }}</p>
                     <h2 class="mt-3 font-serif text-3xl font-semibold tracking-tight">{{ conference ? conference.name : 'Annual General Meeting and Scientific Conference' }}</h2>
                     <p v-if="conference" class="mt-3 text-ink/70">
                         {{ date(conference.starts_on) }}<template v-if="conference.ends_on"> to {{ date(conference.ends_on) }}</template>
@@ -97,7 +97,7 @@ const mon = (v: string) => new Date(v).toLocaleDateString('en-MY', { month: 'sho
                     </p>
                     <p v-else class="mt-3 text-ink/70">Our flagship event brings members together for lectures, workshops and the Annual General Meeting.</p>
                     <div class="mt-7">
-                        <Link :href="conference ? `/conferences/${conference.slug}/register` : '/conferences'" class="inline-block rounded-full bg-leaf-600 px-7 py-3 font-semibold text-white transition hover:bg-leaf-700">
+                        <Link :href="conference ? `/conferences/${conference.slug}/register` : '/conferences'" class="inline-block rounded-full bg-leaf-700 px-7 py-3 font-semibold text-white transition hover:bg-leaf-800">
                             {{ conference ? 'Register now' : 'View conferences' }}
                         </Link>
                     </div>
@@ -148,7 +148,7 @@ const mon = (v: string) => new Date(v).toLocaleDateString('en-MY', { month: 'sho
         <!-- MEMBERSHIP -->
         <section id="membership" class="relative bg-ivory-100 py-20">
             <div class="mx-auto max-w-6xl px-4">
-                <p class="text-xs font-semibold uppercase tracking-[0.25em] text-brand-600">Membership</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.25em] text-brand-700">Membership</p>
                 <h2 class="mt-3 font-serif text-3xl font-semibold tracking-tight md:text-4xl">Join our community</h2>
                 <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     <article v-for="t in tiers" :key="t.name" class="flex flex-col rounded-2xl p-6" :class="t.featured ? 'bg-brand-800 text-white shadow-xl' : 'border border-ink/10 bg-white'">
@@ -158,7 +158,7 @@ const mon = (v: string) => new Date(v).toLocaleDateString('en-MY', { month: 'sho
                     </article>
                 </div>
                 <div class="mt-8 flex flex-wrap items-center gap-4">
-                    <Link href="/register" class="rounded-full bg-leaf-600 px-7 py-3 font-semibold text-white transition hover:bg-leaf-700">Sign up</Link>
+                    <Link href="/register" class="rounded-full bg-leaf-700 px-7 py-3 font-semibold text-white transition hover:bg-leaf-800">Sign up</Link>
                     <Link href="/membership" class="font-semibold text-brand-700 hover:underline">Eligibility and obligations &rarr;</Link>
                 </div>
             </div>
