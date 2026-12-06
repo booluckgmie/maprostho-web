@@ -15,6 +15,10 @@ class PublicPageController extends Controller
         return Inertia::render('Public/Home', [
             'news' => Post::published()->latest('published_at')->limit(3)->get(['title', 'slug', 'published_at']),
             'events' => Event::published()->upcoming()->limit(3)->get(['title', 'slug', 'starts_on', 'venue']),
+            // Featured banner: the soonest conference that is actually open for registration.
+            'conference' => Conference::where('status', 'open')->orderBy('starts_on')->get()
+                ->first(fn (Conference $c) => $c->isOpen())
+                ?->only(['name', 'slug', 'year', 'starts_on', 'ends_on', 'venue']),
         ]);
     }
 

@@ -39,15 +39,15 @@ onMounted(async () => {
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.5;
+    scene.environmentIntensity = 0.45;
     pmrem.dispose();
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.25));
     const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(2, 4, 5); scene.add(key);
-    const rimTeal = new THREE.PointLight(0x1cb3bb, 80, 30, 1.6); rimTeal.position.set(-4, 3, -3); scene.add(rimTeal);
-    const rimGreen = new THREE.PointLight(0x3fb248, 70, 30, 1.6); rimGreen.position.set(4, -2, -2.5); scene.add(rimGreen);
+    const rimTeal = new THREE.PointLight(0x1cb3bb, 120, 30, 1.6); rimTeal.position.set(-4, 3, -3); scene.add(rimTeal);
+    const rimGreen = new THREE.PointLight(0x3fb248, 90, 30, 1.6); rimGreen.position.set(4, -2, -2.5); scene.add(rimGreen);
 
     // ---- Molar crown: a lathe-turned body whose top is shaped into four cusps around a central fossa ----
     function crownGeometry() {
@@ -73,12 +73,12 @@ onMounted(async () => {
     }
 
     const geo = crownGeometry();
-    const glass = (tint: number) => new THREE.MeshPhysicalMaterial({
-        color: 0xffffff, roughness: 0.07, metalness: 0, transmission: 1, thickness: 1.5, ior: 1.5,
-        attenuationColor: new THREE.Color(tint), attenuationDistance: 2.2,
-        clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.9,
+    // Dental porcelain: warm ivory, soft sheen, faint translucency. No transmission pass, so it is also cheaper to render.
+    const porcelain = (rim: number) => new THREE.MeshPhysicalMaterial({
+        color: 0xf3ede1, roughness: 0.32, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.35,
+        sheen: 0.6, sheenColor: new THREE.Color(rim), sheenRoughness: 0.5, envMapIntensity: 0.8,
     });
-    const mats = [glass(0x1cb3bb), glass(0x3fb248), glass(0x1cb3bb)];
+    const mats = [porcelain(0x1cb3bb), porcelain(0x3fb248), porcelain(0x1cb3bb)];
 
     const group = new THREE.Group();
     scene.add(group);
@@ -103,8 +103,8 @@ onMounted(async () => {
         const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
         // Fit the trio (half-width ~3.4) horizontally; on wide screens shift it right so the text on the left stays clear.
         baseZ = Math.max(11, 3.9 / (tanHalf * Math.min(camera.aspect, 1.6)));
-        offsetX = camera.aspect > 1.3 ? 3.0 : 0;
-        offsetY = camera.aspect > 1.3 ? 0 : -2.6; // on phones, sit below the hero text
+        offsetX = camera.aspect > 1.3 ? 2.1 : 0;
+        offsetY = camera.aspect > 1.3 ? 0 : -5.2; // on phones, sit below the hero text
         if (!scrollActive) cam.z = baseZ;
         if (!running) drawStatic();
     }
@@ -117,16 +117,26 @@ onMounted(async () => {
     }
 
     let tween: gsap.core.Timeline | null = null;
+    let fade: gsap.core.Tween | null = null;
     function setupScroll() {
         if (reduced) return;
         gsap.registerPlugin(ScrollTrigger);
         scrollActive = true;
         cam.z = baseZ;
-        // Across the whole page scroll: push in, drift, and turn the trio.
+        const heroEnd = () => innerHeight * 0.95;
+        // While the hero scrolls away: push in, drift and turn the trio...
         tween = gsap.timeline({
             defaults: { ease: 'none' },
-            scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true },
-        }).to(cam, { z: () => baseZ * 0.62, x: -0.8, y: -0.25, ry: 1.1 });
+            scrollTrigger: { trigger: document.body, start: 'top top', end: () => `+=${heroEnd()}`, scrub: 1, invalidateOnRefresh: true },
+        }).to(cam, { z: () => baseZ * 0.7, x: -0.6, y: -0.2, ry: 1.0 });
+        // ...and fade the scene out so the reading sections below sit on clean, solid bands.
+        fade = gsap.to(el!, {
+            opacity: 0, ease: 'none',
+            scrollTrigger: {
+                trigger: document.body, start: () => `top+=${innerHeight * 0.35} top`, end: () => `+=${innerHeight * 0.6}`, scrub: true,
+                onLeave: () => { visible = false; stop(); }, onEnterBack: () => { visible = true; start(); },
+            },
+        });
     }
 
     function onPointer(e: PointerEvent) {
@@ -162,6 +172,7 @@ onMounted(async () => {
     renderer.domElement.addEventListener('webglcontextlost', onLost);
 
     crowns.forEach((c, i) => { c.mesh.rotation.y = i * 0.9; });
+    if (reduced) { el.style.position = 'absolute'; el.style.height = '100svh'; }
     resize();
     if (reduced) drawStatic();
     else { setupScroll(); start(); }
@@ -172,7 +183,7 @@ onMounted(async () => {
         document.removeEventListener('visibilitychange', onVis);
         removeEventListener('pointermove', onPointer);
         renderer.domElement.removeEventListener('webglcontextlost', onLost);
-        tween?.scrollTrigger?.kill(); tween?.kill();
+        tween?.scrollTrigger?.kill(); tween?.kill(); fade?.scrollTrigger?.kill(); fade?.kill();
         geo.dispose(); mats.forEach(m => m.dispose());
         renderer.dispose();
         renderer.domElement.remove();
