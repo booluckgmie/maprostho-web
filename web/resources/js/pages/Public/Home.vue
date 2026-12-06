@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { Link } from '@inertiajs/vue3';
+import { defineAsyncComponent } from 'vue';
+
+const HeroScene = defineAsyncComponent(() => import('@/components/HeroScene.vue'));
 
 defineProps<{
     news: { title: string; slug: string; published_at: string }[];
@@ -22,14 +25,17 @@ const d = (v: string) => (v ? new Date(v).toLocaleDateString('en-MY', { dateStyl
 
 <template>
     <PublicLayout>
-        <section class="rounded-2xl bg-gradient-to-br from-brand-800 to-brand-600 px-6 py-14 text-white">
-            <h1 class="text-3xl font-bold md:text-5xl">Malaysian Association for Prosthodontics</h1>
+        <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-800 to-brand-600 px-6 py-16 text-white md:py-24">
+            <HeroScene />
+            <div class="relative z-10 lg:max-w-[48%]">
+            <h1 class="text-3xl font-bold md:text-4xl xl:text-5xl">Malaysian Association for Prosthodontics</h1>
             <p class="mt-3 max-w-2xl text-xl italic text-brand-100">"Your Journey to Prosthodontic Excellence Begins Here"</p>
             <p class="mt-3 max-w-2xl text-brand-100">Also known as Persatuan Prostodontik Malaysia. Advancing the art and science of prosthodontics through education, research and the highest standards of patient care.</p>
             <div class="mt-6 flex gap-3">
                 <Link href="/membership" class="rounded bg-white px-4 py-2 font-semibold text-brand-700">Become a member</Link>
                 <Link href="/conferences" class="rounded border border-white px-4 py-2">Conferences</Link>
             </div>
+        </div>
         </section>
         <div class="mt-10 grid gap-4 md:grid-cols-3">
             <div v-for="c in cards" :key="c.title" class="rounded-xl border p-5">

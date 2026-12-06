@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen — Build in glass</title>
+<meta name="description" content="A 3D landing page demo: Three.js glass torus, GSAP ScrollTrigger camera moves, glassmorphism navigation.">
+<meta name="theme-color" content="#0A0A0C">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      colors: { obsidian: '#0A0A0C', ink: '#F5F5F7', accent: '#6366F1' },
+      fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] }
+    } }
+  };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  html, body { background: #0A0A0C; color: #F5F5F7; }
+  body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+  /* Soft vignette keeps text legible over the 3D object */
+  #vignette { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 0%, rgba(10,10,12,.35) 55%, rgba(10,10,12,.85) 100%); }
+  main, footer { position: relative; z-index: 2; }
+  main p { text-shadow: 0 1px 18px rgba(10,10,12,.85); }
+  main h2:not(.headline) { text-shadow: 0 1px 18px rgba(10,10,12,.85); }
+  .glass { background: rgba(255,255,255,.06); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.12); }
+  .glass-card { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,.10); }
+  .headline { background: linear-gradient(180deg, #fff 30%, #b9bbff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .btn-accent { background: #6366F1; box-shadow: 0 0 0 1px rgba(255,255,255,.12) inset, 0 8px 30px -8px rgba(99,102,241,.7); transition: transform .2s, box-shadow .2s; }
+  .btn-accent:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset, 0 12px 36px -8px rgba(99,102,241,.9); }
+  :focus-visible { outline: 2px solid #818cf8; outline-offset: 3px; border-radius: 8px; }
+  /* Static CSS orb: shown only when WebGL is unavailable or the GPU context is lost */
+  #fallback { position: fixed; inset: 0; z-index: 0; display: none; place-items: center; pointer-events: none; }
+  #fallback i { width: min(70vmin, 520px); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(165,167,255,.55), rgba(99,102,241,.25) 40%, rgba(10,10,12,0) 70%);
+    box-shadow: inset 0 0 0 28px rgba(255,255,255,.04), inset 0 0 80px rgba(99,102,241,.35); }
+  .no-webgl #fallback { display: grid; }
+  .no-webgl #stage { display: none; }
+  .reveal { will-change: transform, opacity; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .reveal { opacity: 1 !important; transform: none !important; } }
+</style>
+</head>
+
+<body class="bg-obsidian text-ink antialiased">
+<a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-black">Skip to content</a>
+
+<div id="stage" aria-hidden="true"></div>
+<div id="fallback" aria-hidden="true"><i></i></div>
+<div id="vignette" aria-hidden="true"></div>
+
+<!-- Glass navigation -->
+<header class="fixed inset-x-0 top-0 z-50 px-4 pt-4">
+  <nav class="glass mx-auto flex max-w-5xl items-center justify-between rounded-2xl px-4 py-2.5" aria-label="Primary">
+    <a href="#top" class="flex items-center gap-2 font-semibold tracking-tight">
+      <span class="grid h-7 w-7 place-items-center rounded-full bg-accent/90 shadow-[0_0_20px_rgba(99,102,241,.8)]" aria-hidden="true">
+        <span class="h-3 w-3 rounded-full border-2 border-white/90"></span>
+      </span>
+      Lumen
+    </a>
+    <ul class="hidden items-center gap-7 text-sm text-ink/70 md:flex">
+      <li><a class="transition hover:text-ink" href="#features">Features</a></li>
+      <li><a class="transition hover:text-ink" href="#craft">Craft</a></li>
+      <li><a class="transition hover:text-ink" href="#cta">Pricing</a></li>
+    </ul>
+    <div class="flex items-center gap-2">
+      <a href="#cta" class="btn-accent hidden rounded-xl px-4 py-1.5 text-sm font-medium text-white sm:inline-block">Get started</a>
+      <button id="menuBtn" class="rounded-lg border border-white/15 px-3 py-1.5 text-sm md:hidden" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+    </div>
+  </nav>
+  <div id="mobileMenu" class="glass mx-auto mt-2 hidden max-w-5xl rounded-2xl p-4 text-sm md:hidden">
+    <a class="block py-2" href="#features">Features</a>
+    <a class="block py-2" href="#craft">Craft</a>
+    <a class="block py-2" href="#cta">Pricing</a>
+    <a class="btn-accent mt-2 block rounded-xl px-4 py-2 text-center font-medium text-white" href="#cta">Get started</a>
+  </div>
+</header>
+
+<main id="content">
+  <!-- Hero -->
+  <section id="top" class="relative flex min-h-[100svh] flex-col items-center justify-center px-6 text-center">
+    <p class="reveal mb-5 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium tracking-wide text-ink/70">Now in public beta</p>
+    <h1 class="reveal headline max-w-4xl text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
+      Design that<br class="hidden sm:block"> you can see through.
+    </h1>
+    <p class="reveal mt-6 max-w-xl text-base text-ink/65 sm:text-lg">
+      Lumen turns complex ideas into clear, weightless interfaces. Fast to build, calm to use, impossible to ignore.
+    </p>
+    <div class="reveal mt-9 flex flex-col items-center gap-3 sm:flex-row">
+      <a href="#cta" class="btn-accent rounded-xl px-6 py-3 font-medium text-white">Start for free</a>
+      <a href="#features" class="glass rounded-xl px-6 py-3 font-medium text-ink/90 transition hover:bg-white/10">See how it works</a>
+    </div>
+    <div class="absolute bottom-8 flex flex-col items-center gap-2 text-xs text-ink/40" aria-hidden="true">
+      <span>Scroll</span><span class="h-8 w-px bg-gradient-to-b from-ink/50 to-transparent"></span>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-center px-6 py-24">
+    <h2 class="reveal max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">Everything clear. Nothing in the way.</h2>
+    <div class="mt-12 grid gap-4 md:grid-cols-3">
+      <article class="reveal glass-card rounded-3xl p-7">
+        <div class="mb-5 grid h-10 w-10 place-items-center rounded-xl bg-accent/20 text-accent" aria-hidden="true">◐</div>
+        <h3 class="text-lg font-semibold">Refined by default</h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink/60">Considered type, spacing and colour out of the box, so the first draft already looks finished.</p>
+      </article>
+      <article class="reveal glass-card rounded-3xl p-7">
+        <div class="mb-5 grid h-10 w-10 place-items-center rounded-xl bg-accent/20 text-accent" aria-hidden="true">⚡</div>
+        <h3 class="text-lg font-semibold">Built for speed</h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink/60">Lean pages and GPU-friendly motion that hold a steady frame rate on phones as well as desktops.</p>
+      </article>
+      <article class="reveal glass-card rounded-3xl p-7">
+        <div class="mb-5 grid h-10 w-10 place-items-center rounded-xl bg-accent/20 text-accent" aria-hidden="true">♿</div>
+        <h3 class="text-lg font-semibold">Accessible motion</h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink/60">Respects reduced-motion settings with a calm static scene and keyboard-friendly navigation.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Craft -->
+  <section id="craft" class="mx-auto flex min-h-[100svh] max-w-6xl items-center px-6 py-24">
+    <div class="grid w-full items-center gap-10 md:grid-cols-2">
+      <div>
+        <h2 class="reveal text-3xl font-bold tracking-tight sm:text-5xl">Light, bent just right.</h2>
+        <p class="reveal mt-5 max-w-md text-ink/65">The torus behind you is live geometry: refracting glass, a rim of indigo light, and a camera that drifts as you read. Move your cursor to tilt it.</p>
+      </div>
+      <dl class="reveal glass-card grid grid-cols-3 gap-4 rounded-3xl p-7 text-center">
+        <div><dt class="text-xs text-ink/50">Target FPS</dt><dd class="mt-1 text-3xl font-bold">60</dd></div>
+        <div><dt class="text-xs text-ink/50">Meshes</dt><dd class="mt-1 text-3xl font-bold">3</dd></div>
+        <div><dt class="text-xs text-ink/50">Assets</dt><dd class="mt-1 text-3xl font-bold">0</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta" class="flex min-h-[80svh] flex-col items-center justify-center px-6 py-24 text-center">
+    <h2 class="reveal headline max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl">Ready to build in glass?</h2>
+    <p class="reveal mt-5 max-w-md text-ink/65">Free while in beta. No card required.</p>
+    <form id="signup" class="reveal glass mt-8 flex w-full max-w-md items-center gap-2 rounded-2xl p-2">
+      <label for="email" class="sr-only">Email address</label>
+      <input id="email" type="email" required placeholder="you@company.com" autocomplete="email"
+        class="min-w-0 flex-1 rounded-xl bg-transparent px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:outline-none">
+      <button class="btn-accent rounded-xl px-5 py-2.5 text-sm font-medium text-white" type="submit">Join</button>
+    </form>
+    <p id="signupMsg" class="mt-3 min-h-5 text-sm text-ink/60" role="status"></p>
+  </section>
+</main>
+
+<footer class="px-6 pb-10 pt-6 text-center text-xs text-ink/40">&copy; <span id="yr"></span> Lumen. Demo page.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const root = document.documentElement;
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+// Demo form: nothing is sent anywhere.
+document.getElementById('signup').addEventListener('submit', e => {
+  e.preventDefault();
+  document.getElementById('signupMsg').textContent = 'Thanks! (Demo form: nothing was sent.)';
+  e.target.reset();
+});
+
+// Mobile menu
+const menuBtn = document.getElementById('menuBtn'), menu = document.getElementById('mobileMenu');
+menuBtn.addEventListener('click', () => {
+  const open = menu.classList.toggle('hidden') === false;
+  menuBtn.setAttribute('aria-expanded', String(open));
+});
+menu.addEventListener('click', e => {
+  if (e.target.closest('a')) { menu.classList.add('hidden'); menuBtn.setAttribute('aria-expanded', 'false'); }
+});
+
+const reduceQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = reduceQuery.matches;
+// Toggling the OS setting mid-visit just reloads so the right mode starts cleanly.
+reduceQuery.addEventListener('change', () => location.reload());
+
+function webglOk() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); }
+  catch { return false; }
+}
+
+// Text reveals: skipped entirely for reduced motion (CSS keeps text visible).
+function setupReveals() {
+  if (reduced || !window.gsap || !window.ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.utils.toArray('.reveal').forEach((el, i) => {
+    const inHero = !!el.closest('#top');
+    gsap.fromTo(el, { y: 36, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', delay: inHero ? 0.12 * i : 0,
+      scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 88%', toggleActions: 'play none none reverse' }
+    });
+  });
+}
+
+if (!webglOk()) { root.classList.add('no-webgl'); setupReveals(); }
+else init();
+
+function init() {
+  const stage = document.getElementById('stage');
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const small = innerWidth < 768;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: !small, alpha: true, powerPreference: 'high-performance' });
+  // Capping pixel ratio is the biggest single lever for holding 60fps on high-DPI phones.
+  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.8;
+  // Transmission re-renders the scene; render that pass at half size (property exists in recent three).
+  if ('transmissionResolutionScale' in renderer) renderer.transmissionResolutionScale = 0.5;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; // reflections for the glass
+  scene.environmentIntensity = 0.3;
+  pmrem.dispose();
+
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+
+  // Dim key + indigo rim lights behind/side give the glowing edge.
+  scene.add(new THREE.AmbientLight(0xffffff, 0.15));
+  const rimA = new THREE.PointLight(0x6366f1, 90, 30, 1.6); rimA.position.set(-4, 3, -3); scene.add(rimA);
+  const rimB = new THREE.PointLight(0x818cf8, 70, 30, 1.6); rimB.position.set(4, -2, -2.5); scene.add(rimB);
+  const key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(2, 3, 5); scene.add(key);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // 1) Glass torus
+  const torus = new THREE.Mesh(
+    new THREE.TorusGeometry(1.7, 0.62, small ? 48 : 96, small ? 96 : 192),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xb9bcff, metalness: 0, roughness: 0.08,
+      transmission: 1, thickness: 1.4, ior: 1.45,
+      attenuationColor: new THREE.Color(0x6366f1), attenuationDistance: 1.6,
+      clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.35, iridescenceIOR: 1.3, envMapIntensity: 0.7
+    })
+  );
+  group.add(torus);
+
+  // 2) Inner wireframe orb adds depth seen through the glass
+  const core = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.85, 1),
+    new THREE.MeshBasicMaterial({ color: 0x6366f1, wireframe: true, transparent: true, opacity: 0.55 })
+  );
+  group.add(core);
+
+  // 3) Rim glow shell: additive fresnel on back faces for a subtle edge light
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(1.7, 0.66, 32, 128),
+    new THREE.ShaderMaterial({
+      transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { c: { value: new THREE.Color(0x6366f1) } },
+      vertexShader: `varying vec3 n; varying vec3 v;
+        void main(){ n = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.); v = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 c; varying vec3 n; varying vec3 v;
+        void main(){ float f = pow(1.0 - abs(dot(n, v)), 2.5); gl_FragColor = vec4(c * f, f * 0.55); }`
+    })
+  );
+  group.add(rim);
+
+  // State driven by scroll (GSAP tweens these plain numbers) and pointer
+  const cam = { z: 7.5, x: 0, y: 0, rot: 0 };
+  let baseZ = 7.5;
+  const target = { x: 0, y: 0 }, mouse = { x: 0, y: 0 };
+
+  function resize() {
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    // Distance at which the torus (outer radius ~2.4) fits the horizontal field of view with margin.
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    baseZ = Math.max(7.5, 2.9 / (tanHalf * Math.min(camera.aspect, 1.2)));
+    if (!scrollActive) cam.z = baseZ;
+    if (!running) drawStatic();
+  }
+
+  function applyCamera() {
+    camera.position.set(cam.x + mouse.x * 0.2, cam.y - mouse.y * 0.15, cam.z);
+    camera.lookAt(cam.x * 0.25, cam.y * 0.25, 0);
+    camera.rotation.z += cam.rot * 0.05;
+    group.position.set(mouse.x * 0.35, -mouse.y * 0.25, 0);
+    group.rotation.z = cam.rot * 0.35;
+  }
+
+  // ---- Scroll-driven camera (GSAP ScrollTrigger) ----
+  let scrollActive = false;
+  function setupScroll() {
+    if (reduced || !window.gsap || !window.ScrollTrigger) return;
+    gsap.registerPlugin(ScrollTrigger);
+    scrollActive = true;
+    cam.z = baseZ;
+    // Each leg of the timeline matches one section: zoom in + orbit right, swing left + tilt, pull back and settle.
+    gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true }
+    })
+      .to(cam, { z: () => baseZ * 0.55, x: 1.6,  y: -0.3, rot: 0.9, duration: 1 })
+      .to(cam, { z: () => baseZ * 0.40, x: -1.4, y: 0.5,  rot: 2.0, duration: 1 })
+      .to(cam, { z: () => baseZ * 1.15, x: 0,    y: 0,    rot: 3.2, duration: 1 });
+  }
+
+  // ---- Pointer parallax (skipped on touch devices) ----
+  if (!coarse && !reduced) {
+    addEventListener('pointermove', e => {
+      target.x = (e.clientX / innerWidth) * 2 - 1;
+      target.y = (e.clientY / innerHeight) * 2 - 1;
+    }, { passive: true });
+  }
+
+  // ---- Render loop ----
+  const clock = new THREE.Clock();
+  let running = false, raf = 0, t = 0;
+  group.rotation.set(0.5, 0.2, 0);
+
+  function frame() {
+    const dt = Math.min(clock.getDelta(), 0.05); // clamp so a tab switch doesn't cause a jump
+    t += dt;
+    torus.rotation.z += dt * 0.12;
+    group.rotation.y += dt * 0.18;
+    core.rotation.x -= dt * 0.25; core.rotation.y += dt * 0.30;
+    // Frame-rate independent easing toward the pointer
+    const k = 1 - Math.pow(0.0015, dt);
+    mouse.x += (target.x - mouse.x) * k;
+    mouse.y += (target.y - mouse.y) * k;
+    group.rotation.x = 0.5 + mouse.y * 0.25 + Math.sin(t * 0.4) * 0.04;
+    camera.rotation.z = 0;
+    applyCamera();
+    renderer.render(scene, camera);
+    if (running) raf = requestAnimationFrame(frame);
+  }
+  function start() { if (!running && !reduced) { running = true; clock.getDelta(); raf = requestAnimationFrame(frame); } }
+  function stop()  { running = false; cancelAnimationFrame(raf); }
+  function drawStatic() { camera.rotation.z = 0; applyCamera(); renderer.render(scene, camera); }
+
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start())); // no GPU work in background tabs
+  let resizeTimer;
+  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { resize(); window.ScrollTrigger && ScrollTrigger.refresh(); }, 120); });
+  renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); root.classList.add('no-webgl'); });
+
+  resize();
+  setupReveals();
+  if (reduced) {
+    // Static scene: a single rendered frame at a pleasing angle. No loop, no scrub, no parallax.
+    group.rotation.set(0.5, 0.6, 0);
+    drawStatic();
+  } else {
+    setupScroll();
+    start();
+  }
+}
+</script>
+</body>
+</html>
