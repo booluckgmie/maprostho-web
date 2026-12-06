@@ -61,7 +61,7 @@ def literal(v):
 def main():
     db = sqlite3.connect(SRC)
     tables = [r[0] for r in db.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' order by name")]
-    tables = [t for t in tables if t not in SKIP_TABLES]
+    # Skipped tables are still created (the app needs them) but get no rows.
 
     demo_ids = [r[0] for r in db.execute("select id from users where email like ?", ("%" + DEMO_EMAIL_SUFFIX,))]
     lines = [
@@ -73,7 +73,9 @@ def main():
         "",
     ]
     counts = {}
+    extra = list(lines[:6])
     for t in tables:
+        start = len(lines)
         cols = db.execute(f'pragma table_info("{t}")').fetchall()  # cid, name, type, notnull, dflt, pk
         pks = [c for c in cols if c[5]]
         single_int_pk = len(pks) == 1 and "int" in (pks[0][2] or "").lower()
@@ -98,6 +100,8 @@ def main():
         lines.append(f"DROP TABLE IF EXISTS {q(t)};")
         lines.append(f"CREATE TABLE {q(t)} (\n" + ",\n".join(defs) + "\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;")
         lines.append("")
+        if t in SKIP_TABLES:
+            extra.extend(lines[start:])
 
         names = [c[1] for c in cols]
         where, params = "", ()
@@ -107,7 +111,7 @@ def main():
         if t == "model_has_roles" and demo_ids:
             where = " where model_id not in (%s)" % ",".join("?" * len(demo_ids))
             params = tuple(demo_ids)
-        rows = db.execute(f'select * from "{t}"{where}', params).fetchall()
+        rows = [] if t in SKIP_TABLES else db.execute(f'select * from "{t}"{where}', params).fetchall()
         counts[t] = len(rows)
         for i in range(0, len(rows), 100):
             chunk = rows[i:i + 100]
@@ -115,6 +119,10 @@ def main():
             lines.append(",\n".join("(" + ", ".join(literal(v) for v in r) + ")" for r in chunk) + ";")
         lines.append("")
     lines.append("SET FOREIGN_KEY_CHECKS=1;")
+    extra.append("SET FOREIGN_KEY_CHECKS=1;")
+    extra_text = "-- Empty tables the app needs (sessions, cache, jobs, audit_logs ...).\n" + "\n".join(extra) + "\n"
+    with open(OUT.replace(".sql", "_extra_tables.sql"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(extra_text)
     text = "\n".join(lines) + "\n"
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
