@@ -5,16 +5,12 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { CalendarDays, CreditCard, Globe, LayoutGrid, Mail, Newspaper, Presentation, UserRound } from 'lucide-vue-next';
+import { Globe, LayoutGrid, Mail, UserRound } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
     { title: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
     { title: 'My profile', href: '/settings/profile', icon: UserRound },
-    { title: 'Conferences', href: '/conferences', icon: Presentation },
-    { title: 'Events', href: '/events', icon: CalendarDays },
-    { title: 'News', href: '/news', icon: Newspaper },
-    { title: 'Membership fees', href: '/membership', icon: CreditCard },
 ];
 
 const footerNavItems: NavItem[] = [
