@@ -18,8 +18,8 @@ class RolePermissionSeeder extends Seeder
     public const ROLES = [
         'super_admin' => ['*'],
         'admin' => ['*'],
-        'membership_officer' => ['members.view', 'members.manage', 'registrations.view', 'content.view', 'reveal-pii'],
-        'treasurer' => ['payments.view', 'payments.manage', 'members.view', 'registrations.view', 'registrations.manage'],
+        'membership_officer' => ['members.view', 'members.manage', 'registrations.view', 'content.view', 'reveal-pii', 'export-data'],
+        'treasurer' => ['payments.view', 'payments.manage', 'members.view', 'registrations.view', 'registrations.manage', 'export-data'],
         'editor' => ['content.view', 'content.manage', 'conferences.view', 'conferences.manage'],
         'member' => [],
     ];
