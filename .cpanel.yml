@@ -12,5 +12,10 @@ deployment:
     - /bin/mkdir -p $DEPLOYPATH/storage/app/public $DEPLOYPATH/storage/framework/cache/data $DEPLOYPATH/storage/framework/sessions $DEPLOYPATH/storage/framework/views $DEPLOYPATH/storage/logs $DEPLOYPATH/bootstrap/cache
     - cd $DEPLOYPATH && $PHP $(command -v composer || echo /opt/cpanel/composer/bin/composer) install --no-dev --optimize-autoloader --no-interaction
     - cd $DEPLOYPATH && $PHP artisan migrate --force
+    # cPanel forces the domain's document root inside public_html (/public_html/new.maprostho.com.my/public).
+    # The app (code, .env, storage) stays OUTSIDE public_html; only its public/ folder is linked into the web root.
+    - /bin/mkdir -p $HOME/public_html/new.maprostho.com.my
+    - /bin/rmdir $HOME/public_html/new.maprostho.com.my/public 2>/dev/null || true
+    - /bin/ln -sfn $DEPLOYPATH/public $HOME/public_html/new.maprostho.com.my/public
     - cd $DEPLOYPATH && $PHP artisan storage:link || true
     - cd $DEPLOYPATH && $PHP artisan optimize:clear && $PHP artisan config:cache && $PHP artisan route:cache && $PHP artisan view:cache
