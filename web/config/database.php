@@ -56,8 +56,9 @@ return [
         ],
 
         // map_agm (conference registrations) is latin1 on the old server.
+        // LEGACY_AGM_DRIVER=sqlite lets the importer read a dump converted by scripts/mysql_dump_to_sqlite.py.
         'legacy_agm' => [
-            'driver' => 'mysql',
+            'driver' => env('LEGACY_AGM_DRIVER', 'mysql'),
             'host' => env('LEGACY_DB_HOST', '127.0.0.1'),
             'port' => env('LEGACY_DB_PORT', '3306'),
             'database' => env('LEGACY_AGM_DB_DATABASE'),
