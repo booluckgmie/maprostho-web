@@ -5,8 +5,8 @@
 # Kept across deploys: .env (secrets), storage/ (logs, uploads, sessions), vendor/ (upload once; see below).
 deployment:
   tasks:
-    - export DEPLOYPATH=$HOME/new.maprostho.com.my
-    - export TRACE=$HOME/deploy-trace.log
+    - export DEPLOYPATH=/home2/maprosth/new.maprostho.com.my
+    - export TRACE=/home2/maprosth/deploy-trace.log
     # Check the PHP binary name in cPanel > MultiPHP Manager: ls /opt/cpanel | grep ea-php
     - export PHP=/usr/local/bin/ea-php83
     - echo "$(date) start" >> $TRACE
@@ -20,9 +20,9 @@ deployment:
     - cd $DEPLOYPATH && timeout 300 $PHP artisan migrate --force >> $TRACE 2>&1 || echo "$(date) migrate FAILED" >> $TRACE
     - echo "$(date) migrate done" >> $TRACE
     # cPanel forces the domain's document root inside public_html (/public_html/new.maprostho.com.my/public).
-    - /bin/mkdir -p $HOME/public_html/new.maprostho.com.my
-    - /bin/rmdir $HOME/public_html/new.maprostho.com.my/public 2>/dev/null || true
-    - /bin/ln -sfn $DEPLOYPATH/public $HOME/public_html/new.maprostho.com.my/public
+    - /bin/mkdir -p /home2/maprosth/public_html/new.maprostho.com.my
+    - /bin/rmdir /home2/maprosth/public_html/new.maprostho.com.my/public 2>/dev/null || true
+    - /bin/ln -sfn $DEPLOYPATH/public /home2/maprosth/public_html/new.maprostho.com.my/public
     - cd $DEPLOYPATH && timeout 60 $PHP artisan storage:link >> $TRACE 2>&1 || true
     - cd $DEPLOYPATH && timeout 120 $PHP artisan optimize:clear >> $TRACE 2>&1; timeout 120 $PHP artisan config:cache >> $TRACE 2>&1; timeout 120 $PHP artisan route:cache >> $TRACE 2>&1; timeout 120 $PHP artisan view:cache >> $TRACE 2>&1
     - echo "$(date) done" >> $TRACE
