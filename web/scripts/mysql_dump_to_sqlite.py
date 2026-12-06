@@ -6,7 +6,13 @@ usage: python mysql_dump_to_sqlite.py dump.sql.gz out.sqlite
 import gzip, re, sqlite3, sys, os
 
 src, out = sys.argv[1], sys.argv[2]
-text = (gzip.open(src, 'rt', encoding='latin-1') if src.endswith('.gz') else open(src, encoding='latin-1')).read()
+raw = (gzip.open(src, 'rb') if src.endswith('.gz') else open(src, 'rb')).read()
+# The dump header says which charset the bytes are in (mysqldump --default-character-set).
+head = raw[:4000].decode('ascii', 'ignore')
+m_cs = re.search(r"SET NAMES (\w+)|character_set_client = (\w+)", head)
+cs = ((m_cs.group(1) or m_cs.group(2)) if m_cs else 'utf8mb4').lower()
+text = raw.decode('utf-8' if cs.startswith('utf8') else 'latin-1')
+print('charset:', cs)
 if os.path.exists(out):
     os.remove(out)
 db = sqlite3.connect(out)

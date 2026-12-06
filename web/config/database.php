@@ -45,7 +45,7 @@ return [
         // READ-ONLY connection to the legacy cPanel DB, used only by `php artisan legacy:import`.
         // Use a dedicated SELECT-only MySQL user (maprosth_legacy_ro). Never the app/migrator user.
         'legacy_vanilla' => [
-            'driver' => 'mysql',
+            'driver' => env('LEGACY_DB_DRIVER', 'mysql'), // sqlite = dump converted by scripts/mysql_dump_to_sqlite.py
             'host' => env('LEGACY_DB_HOST', '127.0.0.1'),
             'port' => env('LEGACY_DB_PORT', '3306'),
             'database' => env('LEGACY_DB_DATABASE'),
