@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\DevAutoLoginAdmin;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -31,9 +32,10 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset()
             ->brandName('MAP Prostho Admin')
             // Authenticator-app 2FA is REQUIRED for every admin-panel user (with recovery codes).
+            // Only the local dev bypass (environment "local" + ADMIN_DEV_BYPASS=true) turns this off.
             ->multiFactorAuthentication([
                 AppAuthentication::make()->recoverable(),
-            ], isRequired: true)
+            ], isRequired: ! DevAutoLoginAdmin::enabled())
             ->colors([
                 'primary' => Color::Indigo,
             ])
@@ -50,6 +52,7 @@ class AdminPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                DevAutoLoginAdmin::class, // no-op outside local dev; must run before Filament's Authenticate
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,

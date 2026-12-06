@@ -140,6 +140,9 @@ return [
     'seed_demo_data' => (bool) env('SEED_DEMO_DATA', false),
 
     // Version of the privacy notice users consent to. Bump when the wording changes materially.
+    // LOCAL DEV ONLY: auto-login the demo super admin to the admin panel. Ignored unless APP_ENV=local. Never set on a server.
+    'admin_dev_bypass' => filter_var(env('ADMIN_DEV_BYPASS', false), FILTER_VALIDATE_BOOLEAN),
+
     'privacy_policy_version' => env('PRIVACY_POLICY_VERSION', '2026-draft'),
 
 ];
