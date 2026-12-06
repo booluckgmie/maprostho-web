@@ -1,28 +1,29 @@
 ---
 # cPanel > Git Version Control > "Deploy HEAD Commit" runs these tasks from the repository folder.
-# The Laravel app lives in web/. It is copied to DEPLOYPATH (outside public_html); only its public/ folder is linked
-# into the domain's web root. Progress is written to ~/deploy-trace.log so a stuck deploy can be diagnosed without a terminal.
-# Kept across deploys: .env (secrets), storage/ (logs, uploads, sessions), vendor/ (upload once; see below).
+# Layout on this host:
+#   app (Laravel, .env, vendor, storage)  /home2/maprosth/new.maprostho.com.my
+#   web root served for the domain         /home2/maprosth/public_html/new.maprostho.com.my/public
+# Kept across deploys (never overwritten): .env, vendor/, storage/ contents, and in the web root: index.php, .htaccess, php.ini, .user.ini
+# (index.php and .htaccess there are host-specific: absolute app path and the PHP 8.3 handler).
+# Every step writes to /home2/maprosth/deploy-trace.log and never aborts the deploy, so the log shows what failed.
 deployment:
   tasks:
+    - export PATH=/usr/local/bin:/usr/bin:/bin:$PATH
     - export DEPLOYPATH=/home2/maprosth/new.maprostho.com.my
+    - export WEB=/home2/maprosth/public_html/new.maprostho.com.my/public
     - export TRACE=/home2/maprosth/deploy-trace.log
-    # Check the PHP binary name in cPanel > MultiPHP Manager: ls /opt/cpanel | grep ea-php
-    - export PHP=/usr/local/bin/ea-php83
-    - echo "$(date) start" >> $TRACE
-    - /bin/mkdir -p $DEPLOYPATH
-    - /bin/rsync -a --delete --exclude='/.env' --exclude='/storage/' --exclude='/vendor/' --exclude='/bootstrap/cache/' web/ $DEPLOYPATH/
-    - echo "$(date) files copied" >> $TRACE
-    - /bin/mkdir -p $DEPLOYPATH/storage/app/public $DEPLOYPATH/storage/framework/cache/data $DEPLOYPATH/storage/framework/sessions $DEPLOYPATH/storage/framework/views $DEPLOYPATH/storage/logs $DEPLOYPATH/bootstrap/cache
-    # Composer is only run when vendor/ is missing (shared hosting often kills it). Normally vendor/ is uploaded once.
-    - cd $DEPLOYPATH && if [ -f vendor/autoload.php ]; then echo "$(date) vendor present, composer skipped" >> $TRACE; else echo "$(date) vendor missing, composer install" >> $TRACE; timeout 600 $PHP -d memory_limit=-1 $(command -v composer || echo /opt/cpanel/composer/bin/composer) install --no-dev --optimize-autoloader --no-interaction --no-progress >> $TRACE 2>&1 || echo "$(date) composer FAILED" >> $TRACE; fi
-    - cd $DEPLOYPATH && timeout 120 $PHP artisan package:discover --ansi >> $TRACE 2>&1 || echo "$(date) package:discover FAILED" >> $TRACE
-    - cd $DEPLOYPATH && timeout 300 $PHP artisan migrate --force >> $TRACE 2>&1 || echo "$(date) migrate FAILED" >> $TRACE
-    - echo "$(date) migrate done" >> $TRACE
-    # cPanel forces the domain's document root inside public_html (/public_html/new.maprostho.com.my/public).
-    - /bin/mkdir -p /home2/maprosth/public_html/new.maprostho.com.my
-    - /bin/rmdir /home2/maprosth/public_html/new.maprostho.com.my/public 2>/dev/null || true
-    - /bin/ln -sfn $DEPLOYPATH/public /home2/maprosth/public_html/new.maprostho.com.my/public
-    - cd $DEPLOYPATH && timeout 60 $PHP artisan storage:link >> $TRACE 2>&1 || true
-    - cd $DEPLOYPATH && timeout 120 $PHP artisan optimize:clear >> $TRACE 2>&1; timeout 120 $PHP artisan config:cache >> $TRACE 2>&1; timeout 120 $PHP artisan route:cache >> $TRACE 2>&1; timeout 120 $PHP artisan view:cache >> $TRACE 2>&1
+    - echo "$(date) start $(pwd)" >> $TRACE
+    - mkdir -p $DEPLOYPATH $WEB >> $TRACE 2>&1 || echo "$(date) FAILED mkdir" >> $TRACE
+    - cp -a web/. $DEPLOYPATH/ >> $TRACE 2>&1 || echo "$(date) FAILED copy app" >> $TRACE
+    - mkdir -p $DEPLOYPATH/storage/app/public $DEPLOYPATH/storage/framework/cache/data $DEPLOYPATH/storage/framework/sessions $DEPLOYPATH/storage/framework/views $DEPLOYPATH/storage/logs $DEPLOYPATH/bootstrap/cache >> $TRACE 2>&1 || true
+    - echo "$(date) app copied" >> $TRACE
+    - rm -rf $WEB/build >> $TRACE 2>&1; cp -a web/public/build $WEB/build >> $TRACE 2>&1 || echo "$(date) FAILED copy build" >> $TRACE
+    - for f in $(ls -A web/public); do case "$f" in index.php|.htaccess|php.ini|.user.ini|build) ;; *) cp -a "web/public/$f" "$WEB/" >> $TRACE 2>&1 || echo "$(date) FAILED copy $f" >> $TRACE ;; esac; done
+    - echo "$(date) web files copied" >> $TRACE
+    - for p in /opt/alt/php83/usr/bin/php /opt/cpanel/ea-php83/root/usr/bin/php /usr/local/bin/ea-php83 /usr/bin/php; do if [ -x "$p" ]; then export PHP=$p; break; fi; done; echo "$(date) php=$PHP $($PHP -r 'echo PHP_VERSION," mbstring=",extension_loaded("mbstring")?"yes":"NO"," pdo_mysql=",extension_loaded("pdo_mysql")?"yes":"NO";' 2>&1)" >> $TRACE
+    - if [ -f $DEPLOYPATH/vendor/autoload.php ]; then echo "$(date) vendor present, composer skipped" >> $TRACE; else echo "$(date) vendor MISSING - upload vendor.zip once" >> $TRACE; fi
+    - cd $DEPLOYPATH && timeout 120 $PHP artisan package:discover --ansi >> $TRACE 2>&1 || echo "$(date) FAILED package:discover" >> $TRACE
+    - cd $DEPLOYPATH && timeout 300 $PHP artisan migrate --force >> $TRACE 2>&1 || echo "$(date) FAILED migrate" >> $TRACE
+    - cd $DEPLOYPATH && timeout 120 $PHP artisan optimize:clear >> $TRACE 2>&1 || echo "$(date) FAILED optimize:clear" >> $TRACE
+    - if [ ! -e $WEB/storage ]; then ln -s $DEPLOYPATH/storage/app/public $WEB/storage >> $TRACE 2>&1 || echo "$(date) FAILED storage link" >> $TRACE; fi
     - echo "$(date) done" >> $TRACE
