@@ -6,7 +6,7 @@ import type { Component } from 'vue';
 
 interface NavItem {
     title: string;
-    url: string;
+    href: string;
     icon: Component;
 }
 
@@ -14,16 +14,19 @@ defineProps<{
     items: NavItem[];
 }>();
 
+// Active when the current page is this item or below it (e.g. /settings/profile/...), exact match for the dashboard.
+const isActive = (href: string, url: string) => url === href || (href !== '/dashboard' && url.startsWith(href + '/'));
+
 const page = usePage<SharedData>();
 </script>
 
 <template>
     <SidebarGroup class="px-2 py-0">
-        <SidebarGroupLabel>Platform</SidebarGroupLabel>
+        <SidebarGroupLabel>Member area</SidebarGroupLabel>
         <SidebarMenu>
             <SidebarMenuItem v-for="item in items" :key="item.title">
-                <SidebarMenuButton as-child :is-active="item.url === page.url">
-                    <Link :href="item.url">
+                <SidebarMenuButton as-child :is-active="isActive(item.href, page.url)">
+                    <Link :href="item.href">
                         <component :is="item.icon" />
                         <span>{{ item.title }}</span>
                     </Link>
