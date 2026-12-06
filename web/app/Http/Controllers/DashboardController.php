@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\Post;
 use App\Models\Registration;
+use App\Models\User;
+use App\Services\DashboardStats;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -18,7 +20,10 @@ class DashboardController extends Controller
         $membership = $user->memberships()->current()->latest('period_end')->first()
             ?? $user->memberships()->latest('period_end')->first();
 
+        $isStaff = $user->isActive() && $user->hasAnyRole(User::STAFF_ROLES);
+
         return Inertia::render('Dashboard', [
+            'stats' => $isStaff ? $this->stats($user) : null,
             'member' => [
                 'name' => $user->name,
                 'email' => $user->email,
@@ -48,7 +53,38 @@ class DashboardController extends Controller
                 ]),
             'news' => Post::published()->latest('published_at')->limit(3)->get(['title', 'slug', 'published_at']),
             'events' => Event::published()->upcoming()->limit(3)->get(['title', 'slug', 'starts_on']),
-            'isStaff' => $user->isActive() && $user->hasAnyRole(\App\Models\User::STAFF_ROLES),
+            'isStaff' => $isStaff,
         ]);
+    }
+
+    /** Association-wide aggregates for staff, each block gated by the matching permission. Counts and sums only. */
+    private function stats(User $user): array
+    {
+        $s = app(DashboardStats::class);
+        $out = ['content' => $s->content()];
+
+        if ($user->can('members.view')) {
+            $out['members'] = $s->members();
+            $out['byCategory'] = $s->membersByCategory();
+            $out['signups'] = $s->signupsByMonth();
+        }
+        if ($user->can('payments.view')) {
+            $p = $s->payments();
+            $out['payments'] = [
+                'paid_year' => number_format($p['paid_cents_year'] / 100, 2),
+                'paid_month' => number_format($p['paid_cents_month'] / 100, 2),
+                'paid_count_year' => $p['paid_count_year'],
+                'pending' => $p['pending'],
+                'failed' => $p['failed'],
+            ];
+            $out['revenue'] = $s->revenueByMonth();
+        }
+        if ($user->can('registrations.view')) {
+            $r = $s->registrations();
+            $out['registrations'] = ['total' => $r['total'], 'paid' => $r['paid'], 'pending' => $r['pending']];
+            $out['byConference'] = $s->registrationsByConference();
+        }
+
+        return $out;
     }
 }

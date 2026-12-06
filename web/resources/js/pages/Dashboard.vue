@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BarChart from '@/components/BarChart.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/vue3';
@@ -15,6 +16,16 @@ const props = defineProps<{
     news: { title: string; slug: string; published_at: string }[];
     events: { title: string; slug: string; starts_on: string }[];
     isStaff: boolean;
+    stats: {
+        content: { published_posts: number; upcoming_events: number; open_conferences: number };
+        members?: { total: number; active: number; pending: number; suspended: number; lapsed: number; new_this_month: number; expiring_30d: number; expired: number };
+        byCategory?: Record<string, number>;
+        signups?: { labels: string[]; values: number[] };
+        payments?: { paid_year: string; paid_month: string; paid_count_year: number; pending: number; failed: number };
+        revenue?: { labels: string[]; values: number[] };
+        registrations?: { total: number; paid: number; pending: number };
+        byConference?: { labels: string[]; paid: number[]; pending: number[] };
+    } | null;
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Dashboard', href: '/dashboard' }];
@@ -31,7 +42,29 @@ const statusTone = (s: string) =>
     ({ active: 'bg-green-100 text-green-800', paid: 'bg-green-100 text-green-800', pending: 'bg-amber-100 text-amber-800',
        failed: 'bg-red-100 text-red-800', suspended: 'bg-red-100 text-red-800', lapsed: 'bg-slate-200 text-slate-700', expired: 'bg-slate-200 text-slate-700' } as Record<string, string>)[s] ?? 'bg-slate-100 text-slate-700';
 
-const card = 'rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border';
+const card = 'rounded-xl border border-slate-200 bg-white p-5 shadow-sm';
+const n = (v: number) => v.toLocaleString('en-MY');
+const categories = computed(() => Object.entries(props.stats?.byCategory ?? {}));
+const catMax = computed(() => Math.max(1, ...categories.value.map(([, v]) => v)));
+const tiles = computed(() => {
+    const st = props.stats;
+    if (!st) return [];
+    const t: { label: string; value: string; note: string; tone: string }[] = [];
+    if (st.members) {
+        t.push({ label: 'Members', value: n(st.members.total), note: `${n(st.members.active)} active · ${n(st.members.pending)} pending`, tone: 'text-brand-700' });
+        t.push({ label: 'New this month', value: n(st.members.new_this_month), note: 'sign-ups since the 1st', tone: 'text-leaf-600' });
+        t.push({ label: 'Expiring in 30 days', value: n(st.members.expiring_30d), note: `${n(st.members.expired)} already expired`, tone: st.members.expiring_30d ? 'text-amber-600' : 'text-slate-700' });
+    }
+    if (st.payments) {
+        t.push({ label: 'Paid this year', value: `RM ${st.payments.paid_year}`, note: `RM ${st.payments.paid_month} this month · ${n(st.payments.paid_count_year)} payments`, tone: 'text-leaf-600' });
+        t.push({ label: 'To follow up', value: n(st.payments.pending + st.payments.failed), note: `${n(st.payments.pending)} pending · ${n(st.payments.failed)} failed`, tone: st.payments.pending + st.payments.failed ? 'text-amber-600' : 'text-slate-700' });
+    }
+    if (st.registrations) {
+        t.push({ label: 'Conference registrations', value: n(st.registrations.total), note: `${n(st.registrations.paid)} paid · ${n(st.registrations.pending)} pending`, tone: 'text-brand-700' });
+    }
+    t.push({ label: 'Open conferences', value: n(st.content.open_conferences), note: `${n(st.content.upcoming_events)} upcoming events · ${n(st.content.published_posts)} posts`, tone: 'text-slate-700' });
+    return t;
+});
 </script>
 
 <template>
@@ -42,7 +75,7 @@ const card = 'rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h1 class="text-2xl font-bold">Welcome, {{ member.name }}</h1>
-                    <p class="text-sm text-muted-foreground">{{ member.email }}</p>
+                    <p class="text-sm text-slate-500">{{ member.email }}</p>
                 </div>
                 <a v-if="isStaff" href="/admin" class="rounded bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Open admin panel</a>
             </div>
@@ -51,34 +84,70 @@ const card = 'rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar
                 Your account is waiting for approval by a MAP officer. Some features unlock once it is approved.
             </p>
 
+            <!-- Association statistics (staff only; live from the database) -->
+            <section v-if="stats" aria-labelledby="h-stats" class="space-y-4">
+                <h2 id="h-stats" class="text-lg font-semibold">Association overview</h2>
+                <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    <div v-for="t in tiles" :key="t.label" :class="card">
+                        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">{{ t.label }}</p>
+                        <p class="mt-1 text-2xl font-semibold" :class="t.tone">{{ t.value }}</p>
+                        <p class="mt-1 text-xs text-slate-500">{{ t.note }}</p>
+                    </div>
+                </div>
+                <div class="grid gap-4 lg:grid-cols-2">
+                    <div v-if="stats.signups" :class="card">
+                        <h3 class="mb-2 text-sm font-semibold text-slate-600">New sign-ups, last 12 months</h3>
+                        <BarChart :labels="stats.signups.labels" :series="[{ name: 'Sign-ups', values: stats.signups.values, color: '#1cb3bb' }]" />
+                    </div>
+                    <div v-if="stats.revenue" :class="card">
+                        <h3 class="mb-2 text-sm font-semibold text-slate-600">Paid revenue, last 12 months</h3>
+                        <BarChart money :labels="stats.revenue.labels" :series="[{ name: 'Revenue', values: stats.revenue.values, color: '#3fb248' }]" />
+                    </div>
+                    <div v-if="stats.byConference" :class="card">
+                        <h3 class="mb-2 text-sm font-semibold text-slate-600">Registrations per conference</h3>
+                        <BarChart stacked :labels="stats.byConference.labels" :series="[{ name: 'Paid', values: stats.byConference.paid, color: '#3fb248' }, { name: 'Pending', values: stats.byConference.pending, color: '#f59e0b' }]" />
+                    </div>
+                    <div v-if="categories.length" :class="card">
+                        <h3 class="mb-3 text-sm font-semibold text-slate-600">Members by category</h3>
+                        <ul class="space-y-2 text-sm">
+                            <li v-for="[name, count] in categories" :key="name">
+                                <div class="flex justify-between"><span class="capitalize">{{ name }}</span><span class="font-medium">{{ n(count) }}</span></div>
+                                <div class="mt-1 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-brand-500" :style="{ width: `${(count / catMax) * 100}%` }"></div></div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <h2 class="text-lg font-semibold">My membership</h2>
             <div class="grid gap-4 md:grid-cols-3">
                 <section :class="card" aria-labelledby="h-membership">
-                    <h2 id="h-membership" class="mb-2 text-sm font-semibold text-muted-foreground">Membership</h2>
+                    <h2 id="h-membership" class="mb-2 text-sm font-semibold text-slate-500">Membership</h2>
                     <template v-if="membership">
                         <span class="rounded-full px-2.5 py-0.5 text-xs font-medium capitalize" :class="statusTone(membership.status)">{{ membership.status }}</span>
                         <p class="mt-3 text-sm">Valid until <strong>{{ fmt(membership.period_end) }}</strong></p>
-                        <p v-if="daysLeft !== null" class="text-xs text-muted-foreground">
+                        <p v-if="daysLeft !== null" class="text-xs text-slate-500">
                             {{ daysLeft >= 0 ? `${daysLeft} days remaining` : `Expired ${-daysLeft} days ago` }}
                         </p>
                     </template>
-                    <p v-else class="text-sm text-muted-foreground">No membership period on record yet.</p>
+                    <p v-else class="text-sm text-slate-500">No membership period on record yet.</p>
                     <Link href="/membership" class="mt-3 inline-block text-sm font-medium text-brand-700 hover:underline">Fees and categories &rarr;</Link>
                 </section>
 
                 <section :class="card" aria-labelledby="h-profile">
-                    <h2 id="h-profile" class="mb-2 text-sm font-semibold text-muted-foreground">My details</h2>
+                    <h2 id="h-profile" class="mb-2 text-sm font-semibold text-slate-500">My details</h2>
                     <dl class="space-y-1 text-sm">
-                        <div class="flex justify-between gap-2"><dt class="text-muted-foreground">Category</dt><dd class="capitalize">{{ member.member_type ?? '-' }}</dd></div>
-                        <div class="flex justify-between gap-2"><dt class="text-muted-foreground">MDC no.</dt><dd>{{ member.mdc_no ?? '-' }}</dd></div>
-                        <div class="flex justify-between gap-2"><dt class="text-muted-foreground">NRIC</dt><dd class="font-mono">{{ member.nric_masked ?? '-' }}</dd></div>
-                        <div class="flex justify-between gap-2"><dt class="text-muted-foreground">Mobile</dt><dd class="font-mono">{{ member.mobile_masked ?? '-' }}</dd></div>
-                        <div class="flex justify-between gap-2"><dt class="text-muted-foreground">Joined</dt><dd>{{ fmt(member.joined_on) }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-slate-500">Category</dt><dd class="capitalize">{{ member.member_type ?? '-' }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-slate-500">MDC no.</dt><dd>{{ member.mdc_no ?? '-' }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-slate-500">NRIC</dt><dd class="font-mono">{{ member.nric_masked ?? '-' }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-slate-500">Mobile</dt><dd class="font-mono">{{ member.mobile_masked ?? '-' }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-slate-500">Joined</dt><dd>{{ fmt(member.joined_on) }}</dd></div>
                     </dl>
                     <Link href="/settings/profile" class="mt-3 inline-block text-sm font-medium text-brand-700 hover:underline">Edit account &rarr;</Link>
                 </section>
 
                 <section :class="card" aria-labelledby="h-quick">
-                    <h2 id="h-quick" class="mb-2 text-sm font-semibold text-muted-foreground">Quick links</h2>
+                    <h2 id="h-quick" class="mb-2 text-sm font-semibold text-slate-500">Quick links</h2>
                     <ul class="space-y-2 text-sm">
                         <li><Link href="/conferences" class="font-medium text-brand-700 hover:underline">Conference registration</Link></li>
                         <li><Link href="/events" class="font-medium text-brand-700 hover:underline">Upcoming events</Link></li>
@@ -91,41 +160,41 @@ const card = 'rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar
 
             <div class="grid gap-4 md:grid-cols-2">
                 <section :class="card" aria-labelledby="h-reg">
-                    <h2 id="h-reg" class="mb-3 text-sm font-semibold text-muted-foreground">My conference registrations</h2>
+                    <h2 id="h-reg" class="mb-3 text-sm font-semibold text-slate-500">My conference registrations</h2>
                     <ul v-if="registrations.length" class="divide-y text-sm">
                         <li v-for="r in registrations" :key="r.id" class="flex items-center justify-between gap-2 py-2">
                             <span>{{ r.conference }}</span>
                             <span class="flex items-center gap-2">{{ rm(r.amount) }}<span class="rounded-full px-2 py-0.5 text-xs capitalize" :class="statusTone(r.status)">{{ r.status }}</span></span>
                         </li>
                     </ul>
-                    <p v-else class="text-sm text-muted-foreground">No registrations yet. <Link href="/conferences" class="text-brand-700 underline">Browse conferences</Link>.</p>
+                    <p v-else class="text-sm text-slate-500">No registrations yet. <Link href="/conferences" class="text-brand-700 underline">Browse conferences</Link>.</p>
                 </section>
 
                 <section :class="card" aria-labelledby="h-pay">
-                    <h2 id="h-pay" class="mb-3 text-sm font-semibold text-muted-foreground">Payment history</h2>
+                    <h2 id="h-pay" class="mb-3 text-sm font-semibold text-slate-500">Payment history</h2>
                     <ul v-if="payments.length" class="divide-y text-sm">
                         <li v-for="p in payments" :key="p.id" class="flex items-center justify-between gap-2 py-2">
                             <span>{{ fmt(p.date) }}</span>
                             <span class="flex items-center gap-2">{{ rm(p.amount) }}<span class="rounded-full px-2 py-0.5 text-xs capitalize" :class="statusTone(p.status)">{{ p.status }}</span></span>
                         </li>
                     </ul>
-                    <p v-else class="text-sm text-muted-foreground">No payments recorded.</p>
+                    <p v-else class="text-sm text-slate-500">No payments recorded.</p>
                 </section>
             </div>
 
             <div class="grid gap-4 md:grid-cols-2">
                 <section :class="card" aria-labelledby="h-news">
-                    <h2 id="h-news" class="mb-3 text-sm font-semibold text-muted-foreground">Latest news</h2>
+                    <h2 id="h-news" class="mb-3 text-sm font-semibold text-slate-500">Latest news</h2>
                     <ul class="space-y-2 text-sm">
-                        <li v-for="n in news" :key="n.slug"><Link :href="`/news/${n.slug}`" class="font-medium text-brand-700 hover:underline">{{ n.title }}</Link> <span class="text-xs text-muted-foreground">{{ fmt(n.published_at) }}</span></li>
-                        <li v-if="!news.length" class="text-muted-foreground">Nothing yet.</li>
+                        <li v-for="n in news" :key="n.slug"><Link :href="`/news/${n.slug}`" class="font-medium text-brand-700 hover:underline">{{ n.title }}</Link> <span class="text-xs text-slate-500">{{ fmt(n.published_at) }}</span></li>
+                        <li v-if="!news.length" class="text-slate-500">Nothing yet.</li>
                     </ul>
                 </section>
                 <section :class="card" aria-labelledby="h-ev">
-                    <h2 id="h-ev" class="mb-3 text-sm font-semibold text-muted-foreground">Upcoming events</h2>
+                    <h2 id="h-ev" class="mb-3 text-sm font-semibold text-slate-500">Upcoming events</h2>
                     <ul class="space-y-2 text-sm">
-                        <li v-for="e in events" :key="e.slug"><Link :href="`/events/${e.slug}`" class="font-medium text-brand-700 hover:underline">{{ e.title }}</Link> <span class="text-xs text-muted-foreground">{{ fmt(e.starts_on) }}</span></li>
-                        <li v-if="!events.length" class="text-muted-foreground">Nothing scheduled.</li>
+                        <li v-for="e in events" :key="e.slug"><Link :href="`/events/${e.slug}`" class="font-medium text-brand-700 hover:underline">{{ e.title }}</Link> <span class="text-xs text-slate-500">{{ fmt(e.starts_on) }}</span></li>
+                        <li v-if="!events.length" class="text-slate-500">Nothing scheduled.</li>
                     </ul>
                 </section>
             </div>

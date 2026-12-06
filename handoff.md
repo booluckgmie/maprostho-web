@@ -215,3 +215,10 @@ Key schema notes (vanilla_db): `user.id` PK, email NOT unique (add unique index 
 - Added public conference registration: `/conferences/{slug}/register` (open conferences only, price from DB, member-only categories need an active login, recorded `conference` consent, duplicate NRIC per conference refused, Billplz bill created then browser sent to Billplz; if Billplz fails the registration is rolled back so the person can retry). Callback now also marks the Registration paid. Thanks page reads our DB, never the redirect query. 78 tests pass, build OK.
 - Known limits: someone who abandons payment cannot re-register with the same NRIC (must contact secretariat); no confirmation e-mail yet (needs SMTP decision); not tried against real Billplz sandbox (needs keys); fee categories must be created per conference in the admin panel first.
 - Register.vue had a duplicated consent checkbox: fixed.
+
+## Dashboards, light mode, admin bypass (2026-12-06)
+- Clinical-editorial public redesign done (ivory/ink, Fraunces serif, porcelain 3D crowns in the home hero). Photos are `ImagePlaceholder` until MAP supplies real ones.
+- Light mode only: `useAppearance.ts` is a no-op shim, Appearance settings page removed, Filament `->darkMode(false)`.
+- Stats: `app/Services/DashboardStats.php` (aggregates only, no personal data). Used by Filament widgets (`app/Filament/Widgets/*`) and by the staff block on `/dashboard` (`DashboardController::stats`), each block gated by `members.view` / `payments.view` / `registrations.view`.
+- "Members" = every non-staff account. Local seed data drives the numbers until the legacy import is run with `--commit`.
+- Local-only admin bypass: `APP_ENV=local` + `ADMIN_DEV_BYPASS=true`; must never be true on a server.

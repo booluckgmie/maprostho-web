@@ -33,3 +33,35 @@ test('a member with no profile still gets a working dashboard', function () {
     $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk()
         ->assertInertia(fn ($page) => $page->where('membership', null)->has('registrations', 0));
 });
+
+test('members never receive association-wide statistics', function () {
+    $this->actingAs(User::factory()->create(['status' => 'active']))->get('/dashboard')->assertOk()
+        ->assertInertia(fn ($page) => $page->where('stats', null));
+});
+
+test('staff see live aggregates from the database, limited to their permissions', function () {
+    $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+    $m1 = User::factory()->create(['status' => 'active']);
+    User::factory()->create(['status' => 'pending']);
+    MemberProfile::factory()->create(['user_id' => $m1->id, 'member_type' => 'ordinary']);
+    $conf = Conference::factory()->create();
+    Registration::factory()->create(['conference_id' => $conf->id, 'status' => 'paid', 'amount_cents' => 10000]);
+    Payment::factory()->paid()->create(['amount_cents' => 25000, 'paid_at' => now()]);
+
+    $officer = User::factory()->create(['status' => 'active']);
+    $officer->assignRole('membership_officer'); // members.view only, no payments.view
+
+    $this->actingAs($officer)->get('/dashboard')->assertOk()->assertInertia(fn ($page) => $page
+        ->where('isStaff', true)
+        // m1, the pending user and the Payment factory's user; the staff officer is excluded
+        ->where('stats.members.total', 3)
+        ->where('stats.members.pending', 1)
+        ->has('stats.byCategory')
+        ->missing('stats.payments'));
+
+    $treasurer = User::factory()->create(['status' => 'active']);
+    $treasurer->assignRole('treasurer');
+    $this->actingAs($treasurer)->get('/dashboard')->assertInertia(fn ($page) => $page
+        ->where('stats.payments.paid_year', '250.00')
+        ->where('stats.registrations.paid', 1));
+});
