@@ -18,6 +18,9 @@ id_rsa*
 /_*.log
 
 # --- personal data / user-generated ---
+# member payment receipts and AGM uploads (photos of bank slips, may show names / bank details / NRIC)
+/site/img/receipt/
+/site/agm2025/uploads/
 submissions.json
 **/submissions.json
 *.sql
