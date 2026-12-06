@@ -16,9 +16,9 @@ class PaymentsTable
         return $table
             ->columns([
                 TextColumn::make('user.name')->label('Member')->searchable()->weight('semibold')->placeholder('-'),
-                TextColumn::make('amount_cents')->label('Amount')->money('MYR', divideBy: 100)->sortable()->alignEnd(),
+                TextColumn::make('amount_cents')->label('Amount')->money('MYR', divideBy: 100)->placeholder('Not recorded')->sortable()->alignEnd(),
                 TextColumn::make('status')->searchable()->badge()->color(fn (?string $state) => match ($state) { 'active', 'paid', 'published', 'open', 'approved' => 'success', 'pending', 'draft' => 'warning', 'failed', 'suspended', 'cancelled' => 'danger', default => 'gray' })->formatStateUsing(fn ($state) => ucfirst((string) $state)),
-                TextColumn::make('paid_at')->label('Paid')->dateTime('d M Y, H:i')->sortable()->placeholder('-'),
+                TextColumn::make('paid_at')->label('Paid')->date('d M Y')->sortable()->placeholder('-'),
                 TextColumn::make('provider')->badge()->color('gray')->formatStateUsing(fn ($state) => ucfirst((string) $state))->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('payable_type')->label('For')->formatStateUsing(fn ($state) => class_basename((string) $state))->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('provider_bill_id')->label('Bill ID')->searchable()->toggleable(isToggledHiddenByDefault: true),

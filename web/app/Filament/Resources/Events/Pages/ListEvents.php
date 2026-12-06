@@ -10,6 +10,11 @@ class ListEvents extends ListRecords
 {
     protected static string $resource = EventResource::class;
 
+    protected function getHeaderWidgets(): array
+    {
+        return [\App\Filament\Widgets\EventsCalendar::class];
+    }
+
     protected function getHeaderActions(): array
     {
         return [
