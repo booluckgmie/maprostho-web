@@ -44,6 +44,11 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups(['Membership', 'Conferences & payments', 'Content'])
             ->renderHook(\Filament\View\PanelsRenderHook::HEAD_END, fn () => view('filament.theme'))
+            // Way back to the public website (top bar button + user-menu entry; opens in a new tab).
+            ->renderHook(\Filament\View\PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.main-site-link'))
+            ->userMenuItems([
+                'website' => \Filament\Navigation\MenuItem::make()->label('Main website')->url('/', shouldOpenInNewTab: true)->icon('heroicon-o-globe-alt'),
+            ])
             // MAP teal. Shade 600 is what buttons use; it has 4.8:1 contrast with white text.
             ->colors([
                 'primary' => [

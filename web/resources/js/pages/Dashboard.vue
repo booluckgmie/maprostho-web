@@ -50,6 +50,17 @@ const edge = { teal: 'border-t-4 border-t-brand-400', green: 'border-t-4 border-
 const n = (v: number) => v.toLocaleString('en-MY');
 const categories = computed(() => Object.entries(props.stats?.byCategory ?? {}));
 const catMax = computed(() => Math.max(1, ...categories.value.map(([, v]) => v)));
+// Stat tiles sit in a 12-column grid on wide screens: full rows of 4, and a short last row stretches to fill the width
+// (7 tiles = 4 + 3 wide ones instead of 4 + 3 and an empty slot). Literal class names so Tailwind keeps them.
+const SPAN_FULL_ROW = 'lg:col-span-3';
+const SPAN_LAST_ROW: Record<number, string> = { 1: 'lg:col-span-12', 2: 'lg:col-span-6', 3: 'lg:col-span-4' };
+function tileSpan(i: number, total: number): string {
+    const rest = total % 4;
+    const inLastRow = rest > 0 && i >= total - rest;
+    // on the 2-column mobile grid an odd final tile spans both columns
+    return [inLastRow ? SPAN_LAST_ROW[rest] : SPAN_FULL_ROW, i === total - 1 && total % 2 === 1 ? 'col-span-2' : ''].join(' ');
+}
+
 const tiles = computed(() => {
     const st = props.stats;
     if (!st) return [];
@@ -108,8 +119,8 @@ const tiles = computed(() => {
             <!-- Association statistics (staff only; live from the database) -->
             <section v-if="stats" aria-labelledby="h-stats" class="space-y-4">
                 <h2 id="h-stats" class="font-serif text-xl font-semibold text-brand-800">Association overview</h2>
-                <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                    <div v-for="(t, i) in tiles" :key="t.label" :class="[card, [edge.teal, edge.green, edge.amber, edge.ink][i % 4]]">
+                <div class="grid grid-cols-2 gap-3 lg:grid-cols-12">
+                    <div v-for="(t, i) in tiles" :key="t.label" :class="[card, [edge.teal, edge.green, edge.amber, edge.ink][i % 4], tileSpan(i, tiles.length)]">
                         <p class="text-xs font-medium uppercase tracking-wide text-slate-500">{{ t.label }}</p>
                         <p class="mt-1 text-2xl font-semibold" :class="t.tone">{{ t.value }}</p>
                         <p class="mt-1 text-xs text-slate-500">{{ t.note }}</p>

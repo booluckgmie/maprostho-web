@@ -67,13 +67,14 @@ const submit = () => {
                     <div class="absolute bottom-0 right-24 h-20 w-20 rounded-full bg-leaf-500/30"></div>
                 </div>
                 <div class="px-5 pb-5">
-                    <div class="-mt-8 flex items-end gap-4">
+                    <div class="relative -mt-8 flex items-start gap-4">
                         <div class="grid h-16 w-16 shrink-0 place-items-center rounded-full border-4 border-white bg-brand-700 font-serif text-xl font-semibold text-white shadow">{{ initials }}</div>
-                        <div class="pb-1">
+                        <!-- pt-10 starts the name below the banner (the avatar overlaps it by 2rem) so dark text never sits on the dark gradient -->
+                        <div class="pt-10">
                             <h2 class="font-serif text-xl font-semibold leading-tight text-brand-800">{{ user.name }}</h2>
                             <p class="text-sm text-slate-500">{{ user.email }}</p>
                         </div>
-                        <span class="mb-2 ml-auto rounded-full px-3 py-0.5 text-xs font-medium capitalize" :class="member.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'">{{ member.status }}</span>
+                        <span class="ml-auto mt-10 rounded-full px-3 py-0.5 text-xs font-medium capitalize" :class="member.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'">{{ member.status }}</span>
                     </div>
                     <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
                         <div v-for="[label, value] in details" :key="label">
