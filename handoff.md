@@ -222,3 +222,9 @@ Key schema notes (vanilla_db): `user.id` PK, email NOT unique (add unique index 
 - Stats: `app/Services/DashboardStats.php` (aggregates only, no personal data). Used by Filament widgets (`app/Filament/Widgets/*`) and by the staff block on `/dashboard` (`DashboardController::stats`), each block gated by `members.view` / `payments.view` / `registrations.view`.
 - "Members" = every non-staff account. Local seed data drives the numbers until the legacy import is run with `--commit`.
 - Local-only admin bypass: `APP_ENV=local` + `ADMIN_DEV_BYPASS=true`; must never be true on a server.
+
+## Real data in the local DB (2026-12-06)
+- Local DB is `web/database/map.sqlite` (set in `web/.env`; gitignored). Source dumps are converted by `web/scripts/mysql_dump_to_sqlite.py` into `legacy_vanilla.sqlite` / `legacy_agm.sqlite` (read from `db-schema/*.sql.gz`; the live server is never contacted or written).
+- Imported: `legacy:import` (322 members, 168 memberships, 12 posts, 39 events; 8 skipped for bad/duplicate e-mail) and `legacy:import-registrations 2025 --commit` (33 AGM 2025 registrations, assumed year from the dates).
+- Cross-dataset tracing: `php artisan members:link-registrations [--commit]` links registrations to members by e-mail, NRIC or phone via HMAC blind indexes (`nric_hash`, `mobile_hash`, `phone_hash`). Only unambiguous (single) matches are linked.
+- Old inactive status (140 members) is mapped to `suspended`; confirm with MAP.

@@ -40,6 +40,18 @@ class PiiIndex
         return hash_hmac('sha256', $normalized, $key);
     }
 
+    /**
+     * Blind index for a phone number. Digits only, with the Malaysian country code / trunk zero removed,
+     * so "012-345 6789", "+60 12-3456789" and "60123456789" all give the same value. Too short = no index.
+     */
+    public static function hashPhone(?string $value): ?string
+    {
+        $digits = (string) preg_replace('/\D/', '', (string) $value);
+        $digits = preg_replace('/^(?:60|0)/', '', $digits);
+
+        return strlen($digits) >= 7 ? self::hash('P'.$digits) : null;
+    }
+
     /** Show only the last $visible characters, e.g. "••••••••5678". */
     public static function mask(?string $value, int $visible = 4): ?string
     {

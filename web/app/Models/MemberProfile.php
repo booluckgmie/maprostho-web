@@ -10,7 +10,7 @@ class MemberProfile extends Model
     /** @use HasFactory<\Database\Factories\MemberProfileFactory> */
     use HasFactory;
 
-    protected $guarded = ['id', 'user_id', 'nric_hash'];
+    protected $guarded = ['id', 'user_id', 'nric_hash', 'mobile_hash'];
 
     protected function casts(): array
     {
@@ -33,6 +33,7 @@ class MemberProfile extends Model
         // Blind index is ALWAYS derived from the stored NRIC, so it cannot drift from it.
         static::saving(function (self $profile) {
             $profile->nric_hash = \App\Support\PiiIndex::hash($profile->nric);
+            $profile->mobile_hash = \App\Support\PiiIndex::hashPhone($profile->mobile);
         });
     }
 

@@ -10,7 +10,7 @@ class Registration extends Model
     /** @use HasFactory<\Database\Factories\RegistrationFactory> */
     use HasFactory;
 
-    protected $guarded = ['id', 'nric_hash'];
+    protected $guarded = ['id', 'nric_hash', 'phone_hash'];
 
     protected function casts(): array
     {
@@ -26,6 +26,7 @@ class Registration extends Model
     {
         static::saving(function (self $registration) {
             $registration->nric_hash = \App\Support\PiiIndex::hash($registration->nric_passport);
+            $registration->phone_hash = \App\Support\PiiIndex::hashPhone($registration->phone);
         });
     }
 
