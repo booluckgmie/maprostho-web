@@ -1,21 +1,28 @@
 ---
 # cPanel > Git Version Control > "Deploy HEAD Commit" runs these tasks from the repository folder.
-# The Laravel app lives in web/. It is copied to DEPLOYPATH; the subdomain's document root must be DEPLOYPATH/public.
-# Kept across deploys: .env (secrets), storage/ (logs, uploads, sessions), vendor/ (rebuilt by composer below).
+# The Laravel app lives in web/. It is copied to DEPLOYPATH (outside public_html); only its public/ folder is linked
+# into the domain's web root. Progress is written to ~/deploy-trace.log so a stuck deploy can be diagnosed without a terminal.
+# Kept across deploys: .env (secrets), storage/ (logs, uploads, sessions), vendor/ (upload once; see below).
 deployment:
   tasks:
     - export DEPLOYPATH=$HOME/new.maprostho.com.my
-    # Check the PHP binary name in cPanel > MultiPHP Manager / Terminal: ls /opt/cpanel | grep ea-php
+    - export TRACE=$HOME/deploy-trace.log
+    # Check the PHP binary name in cPanel > MultiPHP Manager: ls /opt/cpanel | grep ea-php
     - export PHP=/usr/local/bin/ea-php83
+    - echo "$(date) start" >> $TRACE
     - /bin/mkdir -p $DEPLOYPATH
     - /bin/rsync -a --delete --exclude='/.env' --exclude='/storage/' --exclude='/vendor/' --exclude='/bootstrap/cache/' web/ $DEPLOYPATH/
+    - echo "$(date) files copied" >> $TRACE
     - /bin/mkdir -p $DEPLOYPATH/storage/app/public $DEPLOYPATH/storage/framework/cache/data $DEPLOYPATH/storage/framework/sessions $DEPLOYPATH/storage/framework/views $DEPLOYPATH/storage/logs $DEPLOYPATH/bootstrap/cache
-    - cd $DEPLOYPATH && $PHP $(command -v composer || echo /opt/cpanel/composer/bin/composer) install --no-dev --optimize-autoloader --no-interaction
-    - cd $DEPLOYPATH && $PHP artisan migrate --force
+    # Composer is only run when vendor/ is missing (shared hosting often kills it). Normally vendor/ is uploaded once.
+    - cd $DEPLOYPATH && if [ -f vendor/autoload.php ]; then echo "$(date) vendor present, composer skipped" >> $TRACE; else echo "$(date) vendor missing, composer install" >> $TRACE; timeout 600 $PHP -d memory_limit=-1 $(command -v composer || echo /opt/cpanel/composer/bin/composer) install --no-dev --optimize-autoloader --no-interaction --no-progress >> $TRACE 2>&1 || echo "$(date) composer FAILED" >> $TRACE; fi
+    - cd $DEPLOYPATH && timeout 120 $PHP artisan package:discover --ansi >> $TRACE 2>&1 || echo "$(date) package:discover FAILED" >> $TRACE
+    - cd $DEPLOYPATH && timeout 300 $PHP artisan migrate --force >> $TRACE 2>&1 || echo "$(date) migrate FAILED" >> $TRACE
+    - echo "$(date) migrate done" >> $TRACE
     # cPanel forces the domain's document root inside public_html (/public_html/new.maprostho.com.my/public).
-    # The app (code, .env, storage) stays OUTSIDE public_html; only its public/ folder is linked into the web root.
     - /bin/mkdir -p $HOME/public_html/new.maprostho.com.my
     - /bin/rmdir $HOME/public_html/new.maprostho.com.my/public 2>/dev/null || true
     - /bin/ln -sfn $DEPLOYPATH/public $HOME/public_html/new.maprostho.com.my/public
-    - cd $DEPLOYPATH && $PHP artisan storage:link || true
-    - cd $DEPLOYPATH && $PHP artisan optimize:clear && $PHP artisan config:cache && $PHP artisan route:cache && $PHP artisan view:cache
+    - cd $DEPLOYPATH && timeout 60 $PHP artisan storage:link >> $TRACE 2>&1 || true
+    - cd $DEPLOYPATH && timeout 120 $PHP artisan optimize:clear >> $TRACE 2>&1; timeout 120 $PHP artisan config:cache >> $TRACE 2>&1; timeout 120 $PHP artisan route:cache >> $TRACE 2>&1; timeout 120 $PHP artisan view:cache >> $TRACE 2>&1
+    - echo "$(date) done" >> $TRACE
