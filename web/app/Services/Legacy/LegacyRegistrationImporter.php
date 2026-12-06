@@ -55,6 +55,7 @@ final class LegacyRegistrationImporter
             );
             $this->importRegistrations($conference);
             $this->withPayments && $this->importPayments();
+            $this->recordPaidRegistrations();
             $commit ? DB::commit() : DB::rollBack();
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -133,6 +134,27 @@ final class LegacyRegistrationImporter
                 }
             }
             $this->counts['registrations']++;
+        }
+    }
+
+    /**
+     * The legacy registration row carries its own Paid flag and amount, but the old site kept no payment record for it.
+     * Give every paid registration one Payment so the books add up. The old site stored no payment time, so the
+     * registration's created time stands in for paid_at (a legacy_source ending ".paid" marks these as approximate).
+     */
+    private function recordPaidRegistrations(): void
+    {
+        foreach (Registration::where('legacy_source', 'like', "agm.{$this->table}.%")->where('status', 'paid')->cursor() as $registration) {
+            $payment = Payment::firstOrNew(['legacy_source' => $registration->legacy_source.'.paid']);
+            if ($payment->exists || $registration->payments()->exists()) {
+                continue;
+            }
+            $payment->forceFill([
+                'user_id' => $registration->user_id, 'payable_type' => $registration->getMorphClass(), 'payable_id' => $registration->id,
+                'provider' => 'billplz', 'amount_cents' => $registration->amount_cents, 'status' => Payment::PAID,
+                'paid_at' => $registration->created_at, 'created_at' => $registration->created_at,
+            ])->save();
+            $this->counts['payments']++;
         }
     }
 

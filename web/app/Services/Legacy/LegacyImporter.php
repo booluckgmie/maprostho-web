@@ -5,6 +5,8 @@ namespace App\Services\Legacy;
 use App\Models\Event;
 use App\Models\MemberProfile;
 use App\Models\Membership;
+use App\Models\Payment;
+use App\Models\PaymentReceipt;
 use App\Models\Post;
 use App\Models\Qualification;
 use App\Models\User;
@@ -28,7 +30,7 @@ use Illuminate\Support\Str;
 final class LegacyImporter
 {
     /** @var array<string, int> */
-    public array $counts = ['users' => 0, 'posts' => 0, 'events' => 0, 'skipped' => 0, 'must_reset' => 0];
+    public array $counts = ['users' => 0, 'posts' => 0, 'events' => 0, 'payments' => 0, 'skipped' => 0, 'must_reset' => 0];
 
     /** @var list<string> */
     public array $problems = [];
@@ -48,6 +50,7 @@ final class LegacyImporter
         try {
             $this->importUsers();
             $this->importPosts();
+            $this->importPayments();
             $commit ? DB::commit() : DB::rollBack();
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -133,6 +136,38 @@ final class LegacyImporter
             }
 
             $this->counts['users']++;
+        }
+    }
+
+    /**
+     * Legacy `payment` = a member's uploaded bank-transfer receipt (no amount recorded) plus an approved flag.
+     * Imported as a manual Payment (amount unknown) with its receipt; the image files themselves are not moved.
+     */
+    private function importPayments(): void
+    {
+        foreach (DB::connection($this->connection)->table('payment')->orderBy('id')->cursor() as $row) {
+            $user = User::withTrashed()->where('legacy_user_id', $row->user_id)->first();
+            if (! $user) {
+                $this->skip($row->id, 'payment: member not imported');
+                continue;
+            }
+            $approved = Str::lower(trim((string) $row->approved)) === 'approved';
+            $uploaded = $this->date($row->uploaded_date);
+            $membership = $user->memberships()->latest('period_end')->first();
+
+            $payment = Payment::updateOrCreate(['legacy_source' => "vanilla.payment.{$row->id}"], [
+                'user_id' => $user->id,
+                'payable_type' => $membership?->getMorphClass(), 'payable_id' => $membership?->id,
+                'provider' => 'manual', 'amount_cents' => null,
+                'status' => $approved ? Payment::PAID : Payment::PENDING,
+                'paid_at' => $approved ? $uploaded : null,
+            ]);
+            $payment->forceFill(['created_at' => $uploaded ?? now()])->saveQuietly();
+
+            $receipt = PaymentReceipt::firstOrNew(['payment_id' => $payment->id]);
+            $receipt->fill(['file_path' => (string) $row->receipt_img, 'uploaded_by' => $user->id, 'note' => filled($row->payment_desc) ? Str::limit(trim((string) $row->payment_desc), 250, '') : null]);
+            $receipt->forceFill(['review_status' => $approved ? 'approved' : 'submitted'])->save();
+            $this->counts['payments']++;
         }
     }
 

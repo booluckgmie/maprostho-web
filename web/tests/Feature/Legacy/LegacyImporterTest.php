@@ -26,6 +26,13 @@ beforeEach(function () {
             $t->integer($c)->nullable();
         }
     });
+    $s->create('payment', function (Blueprint $t) {
+        $t->integer('id')->primary();
+        $t->integer('user_id')->nullable();
+        foreach (['uploaded_date', 'receipt_img', 'approved', 'payment_desc'] as $c) {
+            $t->string($c)->nullable();
+        }
+    });
     $s->create('posts', function (Blueprint $t) {
         $t->integer('id')->primary();
         foreach (['title', 'content', 'link', 'timestamp', 'set_date', 'venue', 'author', 'category', 'img_one'] as $c) {
@@ -123,4 +130,21 @@ test('posts with a date become events, others become news', function () {
     $r = (new LegacyImporter('legacy_vanilla'))->run(commit: true);
 
     expect($r['counts']['events'])->toBe(1)->and($r['counts']['posts'])->toBe(1);
+});
+
+test('uploaded receipts become manual payments: approved ones are paid, others pending, orphans skipped', function () {
+    legacyUser();
+    $legacy = DB::connection('legacy_vanilla')->table('payment');
+    $legacy->insert(['id' => 10, 'user_id' => 1, 'uploaded_date' => '2025-03-01 10:00:00', 'receipt_img' => '../x/a.png', 'approved' => 'approved', 'payment_desc' => 'fake']);
+    $legacy->insert(['id' => 11, 'user_id' => 1, 'uploaded_date' => '2025-04-01 10:00:00', 'receipt_img' => '../x/b.pdf', 'approved' => 'pending']);
+    $legacy->insert(['id' => 12, 'user_id' => 999, 'uploaded_date' => '2025-04-02 10:00:00', 'receipt_img' => '../x/c.png', 'approved' => 'approved']);
+
+    $r = (new LegacyImporter('legacy_vanilla'))->run(commit: true);
+    expect($r['counts']['payments'])->toBe(2)->and($r['counts']['skipped'])->toBe(1)
+        ->and(\App\Models\Payment::where('status', 'paid')->count())->toBe(1)
+        ->and(\App\Models\Payment::where('status', 'pending')->count())->toBe(1)
+        ->and(\App\Models\PaymentReceipt::where('review_status', 'approved')->count())->toBe(1);
+
+    (new LegacyImporter('legacy_vanilla'))->run(commit: true); // idempotent
+    expect(\App\Models\Payment::count())->toBe(2);
 });
