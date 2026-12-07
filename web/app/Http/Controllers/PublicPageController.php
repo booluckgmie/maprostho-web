@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Conference;
 use App\Models\Event;
 use App\Models\Post;
+use App\Services\NewsFeed;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 /** Public, unauthenticated site. Static copy lives in config/pages.php; news/events come from the DB. */
@@ -13,7 +15,8 @@ class PublicPageController extends Controller
     public function home()
     {
         return Inertia::render('Public/Home', [
-            'news' => Post::published()->latest('published_at')->limit(3)->get(['title', 'slug', 'published_at']),
+            // Posts plus events that ended more than a week ago (see NewsFeed).
+            'news' => NewsFeed::items()->take(3)->values(),
             'events' => Event::published()->upcoming()->limit(3)->get(['title', 'slug', 'starts_on', 'venue']),
             // Featured banner: the soonest conference that is actually open for registration.
             'conference' => Conference::where('status', 'open')->orderBy('starts_on')->get()
@@ -30,10 +33,10 @@ class PublicPageController extends Controller
         return Inertia::render('Public/Page', ['title' => $page['title'], 'sections' => $page['sections']]);
     }
 
-    public function news()
+    public function news(Request $request)
     {
         return Inertia::render('Public/News', [
-            'posts' => Post::published()->latest('published_at')->paginate(10, ['title', 'slug', 'published_at']),
+            'posts' => NewsFeed::paginate(10, max(1, (int) $request->query('page', 1))),
         ]);
     }
 
@@ -47,7 +50,8 @@ class PublicPageController extends Controller
     public function events()
     {
         return Inertia::render('Public/Events', [
-            'events' => Event::published()->upcoming()->paginate(10, ['title', 'slug', 'starts_on', 'venue']),
+            // Until 7 days after an event ends; after that it is listed under News (see Event::scopeCurrent).
+            'events' => Event::published()->current()->paginate(10, ['title', 'slug', 'starts_on', 'ends_on', 'venue']),
         ]);
     }
 

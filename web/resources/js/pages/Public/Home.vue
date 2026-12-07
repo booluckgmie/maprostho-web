@@ -4,7 +4,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 import { Link } from '@inertiajs/vue3';
 
 defineProps<{
-    news: { title: string; slug: string; published_at: string }[];
+    news: { title: string; slug: string; href: string; kind: 'news' | 'event'; published_at: string | null }[];
     events: { title: string; slug: string; starts_on: string; venue: string | null }[];
     conference: { name: string; slug: string; year: number; starts_on: string | null; ends_on: string | null; venue: string | null } | null;
 }>();
@@ -114,7 +114,7 @@ const mon = (v: string) => new Date(v).toLocaleDateString('en-MY', { month: 'sho
                         <Link href="/news" class="text-sm font-semibold text-brand-700 hover:underline">All news &rarr;</Link>
                     </div>
                     <div class="grid gap-6 sm:grid-cols-2">
-                        <Link v-for="n in news.slice(0, 2)" :key="n.slug" :href="`/news/${n.slug}`" class="group block">
+                        <Link v-for="n in news.slice(0, 2)" :key="n.href" :href="n.href" class="group block">
                             <div class="aspect-[16/10] overflow-hidden rounded-2xl"><ImagePlaceholder tone="ivory" label="News" class="transition duration-500 group-hover:scale-105" /></div>
                             <p class="mt-3 text-xs uppercase tracking-widest text-ink/50">{{ date(n.published_at) }}</p>
                             <h3 class="mt-1 font-serif text-xl font-semibold leading-snug group-hover:text-brand-700">{{ n.title }}</h3>
