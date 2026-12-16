@@ -27,7 +27,7 @@ return [
         'title' => 'Contact Us',
         'sections' => [
             ['heading' => 'Address', 'body' => "c/o Malaysian Dental Association\nD-5-1, Pusat Komersial Parklane, Jalan SS7/26, Kelana Jaya\n47301 Petaling Jaya, Selangor, Malaysia"],
-            ['heading' => 'Map', 'map' => ['lat' => 3.1100, 'lon' => 101.6048, 'label' => 'Pusat Komersial Parklane, Jalan SS7/26, Kelana Jaya, 47301 Petaling Jaya']],
+            ['heading' => 'Map', 'map' => ['lat' => 3.1087079, 'lon' => 101.5938762, 'label' => 'Pusat Komersial Parklane, Jalan SS7/26, Kelana Jaya, 47301 Petaling Jaya']],
             ['heading' => 'Enquiries & suggestions', 'body' => 'Write to the Honorary Secretary at the address above, or e-mail maprostho@gmail.com.'],
             ['heading' => 'Social', 'links' => [
                 ['label' => 'Facebook: MalaysianAssociationForProsthodontics', 'href' => 'https://www.facebook.com/MalaysianAssociationForProsthodontics/'],
