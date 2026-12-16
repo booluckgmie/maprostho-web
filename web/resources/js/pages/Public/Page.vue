@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
-defineProps<{ title: string; sections: { heading: string; body?: string; list?: string[]; links?: { label: string; href: string }[]; images?: { src: string; alt: string }[]; people?: { name: string; photo?: string }[] }[] }>();
+defineProps<{ title: string; sections: { heading: string; body?: string; list?: string[]; links?: { label: string; href: string }[]; images?: { src: string; alt: string }[]; people?: { name: string; role?: string; photo?: string }[] }[] }>();
 </script>
 
 <template>
@@ -16,6 +16,7 @@ defineProps<{ title: string; sections: { heading: string; body?: string; list?: 
                     <img v-if="p.photo" :src="p.photo" :alt="p.name" loading="lazy" class="mx-auto aspect-[3/4] w-full max-w-56 rounded-xl border object-cover object-top" />
                     <div v-else class="mx-auto flex aspect-[3/4] w-full max-w-56 items-center justify-center rounded-xl border bg-neutral-100 text-sm text-neutral-500">Photo to come</div>
                     <p class="mt-2 font-medium">{{ p.name }}</p>
+                    <p v-if="p.role" class="text-sm text-neutral-600">{{ p.role }}</p>
                 </li>
             </ul>
             <div v-if="s.images" class="mt-3 grid gap-4" :class="s.images.length > 1 ? 'md:grid-cols-2' : ''">

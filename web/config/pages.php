@@ -89,8 +89,8 @@ return [
     'president' => [
         'title' => 'Message from the President',
         'sections' => [
-            ['heading' => 'President 2025-2027', 'body' => 'A/P Dr Lim Ghee Seong'],
-            ['heading' => 'Welcome message from the Immediate Past President (2023-2025), Dr Tengku Fazrina Tengku Mohd Ariff', 'body' => "Greetings Fellow Members,\n\nIt is with great enthusiasm that I welcome you as the newly elected President. I am honored to lead this organization of top professionals advancing the art and science of prosthodontics.\n\nOur mission is to support dental professionals by promoting education, research, and the highest standards of patient care. We aim to be the leading resource for prosthodontics knowledge and community for all members. Members will have the opportunity to reconnect with friends, meet new colleagues, and expand their knowledge through the events conducted by MAP.\n\nOn this website, you will find a wealth of resources: news and updates, membership information, events listings, and more. We hope this site serves you by providing the latest information impacting our field as well as opportunities to get involved and collaborate.\n\nThe executive council is committed to making MAP an indispensable organization. To do this, we need your active participation and feedback. Please do not hesitate to contact me with your ideas on how we can better serve you and fulfil our mission.\n\nI look forward to working with you to support the growth and advancement of prosthodontics. Thank you for being a part of this community and for the difference you make in restoring function and improving lives every day. Let's continue driving our specialty forward together.\n\nSincerely,\nDr Tengku Fazrina Tengku Mohd Ariff\nPresident, Malaysian Association for Prosthodontics"],
+            ['heading' => 'President 2025-2027', 'people' => [['name' => 'A/P Dr Lim Ghee Seong', 'photo' => '/img/council/lim-ghee-seong.jpg']]],
+            ['heading' => 'Welcome message from the Immediate Past President (2023-2025), A/P Dr Tengku Fazrina Tengku Mohd Ariff', 'body' => "Greetings Fellow Members,\n\nIt is with great enthusiasm that I welcome you as the newly elected President. I am honoured to lead this organization of top professionals advancing the art and science of prosthodontics.\n\nOur mission is to support dental professionals by promoting education, research, and the highest standards of patient care. We aim to be the leading resource for prosthodontics knowledge and community for all members. Members will have the opportunity to reconnect with friends, meet new colleagues, and expand their knowledge through the events conducted by MAP.\n\nOn this website, you will find a wealth of resources: news and updates, membership information, events listings, and more. We hope this site serves you by providing the latest information impacting our field as well as opportunities to get involved and collaborate.\n\nThe executive council is committed to making MAP an indispensable organization. To do this, we need your active participation and feedback. Please do not hesitate to contact me with your ideas on how we can better serve you and fulfil our mission.\n\nI look forward to working with you to support the growth and advancement of prosthodontics. Thank you for being a part of this community and for the difference you make in restoring function and improving lives every day. Let's continue driving our specialty forward together.\n\nSincerely,\nA/P Dr Tengku Fazrina Tengku Mohd Ariff\nPresident 2023-2025, Malaysian Association for Prosthodontics"],
         ],
     ],
 
@@ -133,21 +133,21 @@ return [
     'executive-council' => [
         'title' => 'Executive Committee 2025-2027',
         'sections' => [
-            ['heading' => 'Office bearers', 'list' => [
-                'President: A/P Dr Lim Ghee Seong',
-                'Immediate Past President: Dr Tengku Fazrina Tengku Mohd Ariff',
-                'Vice President: Dr Intan Azimah Azman',
-                'Honorary Secretary: Dr Melati Mahmud',
-                'Assistant Honorary Secretary: Dr Nor Faharina Abdul Hamid',
-                'Honorary Treasurer: Dr Arilatha A/P Arimuthu',
-                'Assistant Honorary Treasurer: Dr Beh Yew Hin',
+            ['heading' => 'Office bearers', 'people' => [
+                ['name' => 'A/P Dr Lim Ghee Seong', 'role' => 'President', 'photo' => '/img/council/lim-ghee-seong.jpg'],
+                ['name' => 'A/P Dr Tengku Fazrina Tengku Mohd Ariff', 'role' => 'Immediate Past President', 'photo' => '/img/council/tengku-fazrina.jpg'],
+                ['name' => 'Dr Intan Azimah Azman', 'role' => 'Vice President', 'photo' => '/img/council/intan-azimah-azman.jpg'],
+                ['name' => 'Dr Melati Mahmud', 'role' => 'Honorary Secretary', 'photo' => '/img/council/melati-mahmud.jpg'],
+                ['name' => 'Dr Nor Faharina Abdul Hamid', 'role' => 'Assistant Honorary Secretary', 'photo' => '/img/council/nor-faharina-abdul-hamid.jpg'],
+                ['name' => 'Dr Arilatha A/P Arimuthu', 'role' => 'Honorary Treasurer'],
+                ['name' => 'Dr Beh Yew Hin', 'role' => 'Assistant Honorary Treasurer', 'photo' => '/img/council/beh-yew-hin.jpg'],
             ]],
             ['heading' => 'Council members', 'people' => [
-                ['name' => 'Dr Kweh Ting Jing'],
+                ['name' => 'Dr Kweh Ting Jing', 'photo' => '/img/council/kweh-ting-jing.jpg'],
                 ['name' => 'Dr Zubaidah Zanul Abidin', 'photo' => '/img/council/zubaidah-zanul-abidin.jpg'],
                 ['name' => 'Dr Noor Huda Ismail', 'photo' => '/img/council/noor-huda-ismail.jpg'],
             ]],
-            ['heading' => 'Internal auditor', 'list' => ['Dr Ho Ting Kee']],
+            ['heading' => 'Internal auditor', 'people' => [['name' => 'Dr Ho Ting Kee']]],
         ],
     ],
 
