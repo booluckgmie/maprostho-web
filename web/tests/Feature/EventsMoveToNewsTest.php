@@ -64,3 +64,11 @@ test('an old event page is still reachable after it moved to news', function () 
 
     $this->get('/events/moved')->assertOk();
 });
+
+it('seeds the 16th AGM events once and lists them under news', function () {
+    $this->seed(\Database\Seeders\AgmEventsSeeder::class);
+    $this->seed(\Database\Seeders\AgmEventsSeeder::class);
+
+    expect(\App\Models\Event::count())->toBe(6)
+        ->and(\App\Services\NewsFeed::items()->count())->toBeGreaterThanOrEqual(6);
+});

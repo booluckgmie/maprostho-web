@@ -24,6 +24,7 @@ deployment:
     - if [ -f $DEPLOYPATH/vendor/autoload.php ]; then echo "$(date) vendor present, composer skipped" >> $TRACE; else echo "$(date) vendor MISSING - upload vendor.zip once" >> $TRACE; fi
     - cd $DEPLOYPATH && timeout 120 $PHP artisan package:discover --ansi >> $TRACE 2>&1 || echo "$(date) FAILED package:discover" >> $TRACE
     - cd $DEPLOYPATH && timeout 300 $PHP artisan migrate --force >> $TRACE 2>&1 || echo "$(date) FAILED migrate" >> $TRACE
+    - cd $DEPLOYPATH && timeout 120 $PHP artisan db:seed --class=AgmEventsSeeder --force >> $TRACE 2>&1 || echo "$(date) FAILED agm events seed" >> $TRACE
     - cd $DEPLOYPATH && timeout 120 $PHP artisan optimize:clear >> $TRACE 2>&1 || echo "$(date) FAILED optimize:clear" >> $TRACE
     - if [ ! -e $WEB/storage ]; then ln -s $DEPLOYPATH/storage/app/public $WEB/storage >> $TRACE 2>&1 || echo "$(date) FAILED storage link" >> $TRACE; fi
     - echo "$(date) done" >> $TRACE
