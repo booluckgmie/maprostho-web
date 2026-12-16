@@ -15,6 +15,7 @@ Route::get('map-care', fn () => app(PublicPageController::class)->page('map-care
 Route::get('privacy', fn () => app(PublicPageController::class)->page('privacy'))->name('privacy');
 Route::get('president', fn () => app(PublicPageController::class)->page('president'))->name('president');
 Route::get('executive-council', fn () => app(PublicPageController::class)->page('executive-council'))->name('executive-council');
+Route::get('agm-report', fn () => app(PublicPageController::class)->page('agm-report'))->name('agm-report');
 Route::get('icaard', fn () => app(PublicPageController::class)->page('icaard'))->name('icaard');
 Route::get('news', [PublicPageController::class, 'news'])->name('news');
 Route::get('news/{post}', [PublicPageController::class, 'newsShow'])->name('news.show');

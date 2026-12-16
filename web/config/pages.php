@@ -94,6 +94,42 @@ return [
         ],
     ],
 
+    'agm-report' => [
+        'title' => '16th AGM: annual report 2025-2026',
+        'sections' => [
+            ['heading' => 'Agenda', 'list' => [
+                'Call to order by the President',
+                'Establish and confirm the quorum',
+                'Welcoming remarks',
+                'Receive and pass the minutes of the 15th AGM (Secretary)',
+                'Present the 2025/26 annual reports: President, Secretary and Honorary Treasurer',
+                'Other matters arising',
+            ]],
+            ['heading' => 'President report (A/P Dr Lim Ghee Seong)', 'list' => [
+                '15th Scientific Conference and AGM, 4-5 July 2025, Courtyard by Marriott KL. Online scientific competition on 4 July, AGM on 5 July.',
+                'Pre-conference workshop, 22-23 June 2025.',
+                'Sculpting Smiles Symposium, 12 July 2025, with Dr Muhammad Yazid, Dr Joan Lim Zhi Yin and Dr Munin Chaichalotthorn (Mahidol University).',
+                'USM-MAP Roadshow East Coast, 2 April 2026, USM.',
+                'DENTSCAPE, 19 April 2026, Lincoln University.',
+                'Webinar: Exploring Vertical Motion in Endodontic Instrumentation, 14 May 2026.',
+                'MAP x MAAD Joint Conference, 10-12 July 2026, with a pre-conference workshop and scientific competition (IMU and Straumann, Eco City).',
+            ]],
+            ['heading' => 'Secretary report (Dr Melati Mahmud)', 'list' => [
+                'Executive council meetings (Google Meet): 20 August 2025, 9 December 2025, 3 February 2026.',
+                'Membership: 131 life members. New life members for 2026: Dr Mohamad Syahrizal Halim and Dr Mohd Azmi Razak.',
+            ]],
+            ['heading' => 'Best Student in Prosthodontics Award 2025', 'list' => [
+                'UM: Aishah Binti Chung Shau Keong @ Dennis Chung',
+                'IIUM: Mirza Nazran Bin Rosli',
+                'UiTM: Nurul Ain Mohd Nizam',
+                'UKM: Too Jing Ting',
+                'USIM: Muhamad Haziq Husin',
+                'MAHSA: Elliot Heng Fook Juan',
+            ]],
+            ['heading' => 'Treasurer report (Dr Arilatha A/P Arimuthu)', 'body' => 'The 2025 and 2026 financial statements are not yet on the site.'],
+        ],
+    ],
+
     'executive-council' => [
         'title' => 'Executive Committee 2025-2027',
         'sections' => [
@@ -106,7 +142,11 @@ return [
                 'Honorary Treasurer: Dr Arilatha A/P Arimuthu',
                 'Assistant Honorary Treasurer: Dr Beh Yew Hin',
             ]],
-            ['heading' => 'Council members', 'list' => ['Dr Kweh Ting Jing', 'Dr Zubaidah Zanul Abidin', 'Dr Noor Huda Ismail']],
+            ['heading' => 'Council members', 'people' => [
+                ['name' => 'Dr Kweh Ting Jing'],
+                ['name' => 'Dr Zubaidah Zanul Abidin', 'photo' => '/img/council/zubaidah-zanul-abidin.jpg'],
+                ['name' => 'Dr Noor Huda Ismail', 'photo' => '/img/council/noor-huda-ismail.jpg'],
+            ]],
             ['heading' => 'Internal auditor', 'list' => ['Dr Ho Ting Kee']],
         ],
     ],
