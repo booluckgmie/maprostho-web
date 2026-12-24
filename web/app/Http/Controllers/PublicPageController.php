@@ -50,8 +50,8 @@ class PublicPageController extends Controller
     public function events()
     {
         return Inertia::render('Public/Events', [
-            // Until 7 days after an event ends; after that it is listed under News (see Event::scopeCurrent).
-            'events' => Event::published()->current()->paginate(10, ['title', 'slug', 'starts_on', 'ends_on', 'venue']),
+            // All published events: upcoming first, then past ones, newest first (see Event::scopeUpcomingFirst).
+            'events' => Event::published()->upcomingFirst()->paginate(50, ['title', 'slug', 'starts_on', 'ends_on', 'venue']),
         ]);
     }
 

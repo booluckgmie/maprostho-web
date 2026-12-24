@@ -51,6 +51,21 @@ class Event extends Model
             ->orderBy('starts_on');
     }
 
+    /**
+     * Events page: every published event. Upcoming and running events first (soonest first), then past events
+     * (most recent first). An event without a start date counts as upcoming.
+     */
+    public function scopeUpcomingFirst($query)
+    {
+        $today = now()->toDateString();
+        $upcoming = 'starts_on IS NULL OR COALESCE(ends_on, starts_on) >= ?';
+
+        return $query
+            ->orderByRaw("CASE WHEN $upcoming THEN 0 ELSE 1 END", [$today])
+            ->orderByRaw("CASE WHEN $upcoming THEN starts_on END ASC", [$today])
+            ->orderByDesc('starts_on');
+    }
+
     /** News page: ended more than 7 days ago (end date, or start date for one-day events). */
     public function scopeArchived($query)
     {

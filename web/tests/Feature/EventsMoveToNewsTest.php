@@ -19,7 +19,20 @@ function slugsOn(string $url, string $prop): array
     return collect($props[$prop]['data'])->pluck('slug')->sort()->values()->all();
 }
 
-test('an event stays on the events page for 7 days after it ends, then moves to news', function () {
+test('the events page lists every event, upcoming first, then past ones newest first', function () {
+    makeEvent('old', '2026-01-10');
+    makeEvent('recent', '2026-12-13');
+    makeEvent('later', '2027-02-01');
+    makeEvent('soon', '2026-12-30');
+    makeEvent('running', '2026-12-19', '2026-12-21');
+    makeEvent('draft-one', '2027-01-01', null, 'draft');
+
+    $slugs = collect(test()->get('/events')->viewData('page')['props']['events']['data'])->pluck('slug')->all();
+
+    expect($slugs)->toBe(['running', 'soon', 'later', 'recent', 'old']);
+});
+
+test('an event stays in the news feed once it has been over for more than 7 days', function () {
     makeEvent('upcoming', '2026-12-30');
     makeEvent('ended-7-days-ago', '2026-12-13');           // one-day event, ended exactly 7 days ago: still listed
     makeEvent('ended-8-days-ago', '2026-12-12');           // 8 days ago: now news
@@ -27,7 +40,6 @@ test('an event stays on the events page for 7 days after it ends, then moves to 
     makeEvent('multi-day-old', '2026-12-01', '2026-12-03');    // ended long ago: news
     makeEvent('no-start-date', null);                      // never ages out
 
-    expect(slugsOn('/events', 'events'))->toBe(['ended-7-days-ago', 'multi-day-recent', 'no-start-date', 'upcoming']);
     expect(slugsOn('/news', 'posts'))->toBe(['ended-8-days-ago', 'multi-day-old']);
 });
 
