@@ -57,7 +57,7 @@ const mon = (v: string) => new Date(v).toLocaleDateString('en-MY', { month: 'sho
         </section>
 
         <!-- FACTS -->
-        <section id="facts" class="relative bg-ivory-50" aria-label="MAP at a glance">
+        <section id="facts" class="relative bg-ivory-50/60" aria-label="MAP at a glance">
             <dl class="mx-auto grid max-w-6xl grid-cols-2 gap-px px-4 py-10 md:grid-cols-4">
                 <div v-for="f in facts" :key="f.t" class="flex flex-col-reverse px-4 py-3 text-center md:border-l md:border-ink/10 md:first:border-l-0">
                     <dt class="mt-1 text-sm text-ink/60">{{ f.t }}</dt>
@@ -67,7 +67,7 @@ const mon = (v: string) => new Date(v).toLocaleDateString('en-MY', { month: 'sho
         </section>
 
         <!-- PILLARS -->
-        <section id="pillars" class="relative bg-white py-20">
+        <section id="pillars" class="relative bg-white/60 py-20">
             <div class="mx-auto max-w-6xl px-4">
                 <p class="text-xs font-semibold uppercase tracking-[0.25em] text-brand-700">What we do</p>
                 <h2 class="mt-3 max-w-2xl font-serif text-3xl font-semibold tracking-tight md:text-4xl">A professional home for prosthodontists in Malaysia.</h2>
@@ -85,7 +85,7 @@ const mon = (v: string) => new Date(v).toLocaleDateString('en-MY', { month: 'sho
         </section>
 
         <!-- FEATURED CONFERENCE -->
-        <section id="conference" class="relative bg-ivory-100">
+        <section id="conference" class="relative bg-ivory-100/60">
             <div class="mx-auto grid max-w-6xl items-stretch md:grid-cols-2">
                 <div class="min-h-64 md:min-h-[26rem]"><ImagePlaceholder label="Conference photo" /></div>
                 <div class="flex flex-col justify-center px-6 py-14 md:px-12">
@@ -106,7 +106,7 @@ const mon = (v: string) => new Date(v).toLocaleDateString('en-MY', { month: 'sho
         </section>
 
         <!-- NEWS + EVENTS -->
-        <section id="news" class="relative bg-white py-20">
+        <section id="news" class="relative bg-white/60 py-20">
             <div class="mx-auto grid max-w-6xl gap-14 px-4 lg:grid-cols-5">
                 <div class="lg:col-span-3">
                     <div class="mb-6 flex items-end justify-between">
@@ -146,7 +146,7 @@ const mon = (v: string) => new Date(v).toLocaleDateString('en-MY', { month: 'sho
         </section>
 
         <!-- MEMBERSHIP -->
-        <section id="membership" class="relative bg-ivory-100 py-20">
+        <section id="membership" class="relative bg-ivory-100/60 py-20">
             <div class="mx-auto max-w-6xl px-4">
                 <p class="text-xs font-semibold uppercase tracking-[0.25em] text-brand-700">Membership</p>
                 <h2 class="mt-3 font-serif text-3xl font-semibold tracking-tight md:text-4xl">Join our community</h2>

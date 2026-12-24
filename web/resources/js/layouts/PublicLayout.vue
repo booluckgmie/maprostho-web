@@ -45,7 +45,7 @@ onBeforeUnmount(() => removeEventListener('scroll', onScroll));
 <template>
     <Head :title="title ? `${title} | MAP` : 'Malaysian Association for Prosthodontics'" />
     <div class="flex min-h-screen flex-col bg-ivory-50 font-sans text-ink antialiased">
-        <!-- Dark hero backdrop + fixed 3D scene (home only). Solid sections below cover and outlast it. -->
+        <!-- Dark hero backdrop + fixed 3D scene (home only). Home sections below are semi-transparent so the crowns stay visible behind them. -->
         <template v-if="hero">
             <div class="fixed inset-0 -z-0 bg-gradient-to-b from-[#05272b] via-[#0a4a50] to-[#0b5a60]" aria-hidden="true" />
             <HeroScene />
