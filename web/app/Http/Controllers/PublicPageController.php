@@ -44,14 +44,15 @@ class PublicPageController extends Controller
     {
         abort_unless($post->status === 'published', 404);
 
-        return Inertia::render('Public/Article', ['title' => $post->title, 'body' => $post->body, 'date' => $post->published_at]);
+        return Inertia::render('Public/Article', ['title' => $post->title, 'body' => $post->body, 'date' => $post->published_at, 'cover' => $post->coverUrl()]);
     }
 
     public function events()
     {
         return Inertia::render('Public/Events', [
             // All published events: upcoming first, then past ones, newest first (see Event::scopeUpcomingFirst).
-            'events' => Event::published()->upcomingFirst()->paginate(50, ['title', 'slug', 'starts_on', 'ends_on', 'venue']),
+            'events' => Event::published()->upcomingFirst()->paginate(50, ['title', 'slug', 'starts_on', 'ends_on', 'venue', 'cover_image'])
+                ->through(fn (Event $e) => $e->only(['title', 'slug', 'starts_on', 'ends_on', 'venue']) + ['cover' => $e->coverUrl()]),
         ]);
     }
 
@@ -59,7 +60,10 @@ class PublicPageController extends Controller
     {
         abort_unless($event->status === 'published', 404);
 
-        return Inertia::render('Public/Article', ['title' => $event->title, 'body' => (string) $event->body, 'date' => $event->starts_on]);
+        return Inertia::render('Public/Article', [
+            'title' => $event->title, 'body' => (string) $event->body, 'date' => $event->starts_on, 'cover' => $event->coverUrl(),
+            'event' => ['starts_on' => $event->starts_on?->toDateString(), 'ends_on' => $event->ends_on?->toDateString(), 'venue' => $event->venue, 'link' => $event->external_link],
+        ]);
     }
 
     public function conferences()

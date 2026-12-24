@@ -29,7 +29,9 @@ class PostForm
                     ->required()
                     ->columnSpanFull(),
                 FileUpload::make('cover_image')
-                    ->image(),
+                    ->image()
+                    ->disk('public')
+                    ->directory('covers'),
                 TextInput::make('status')
                     ->required()
                     ->default('draft'),

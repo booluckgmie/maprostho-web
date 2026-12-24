@@ -29,7 +29,9 @@ class EventForm
                 DatePicker::make('ends_on'),
                 TextInput::make('external_link'),
                 FileUpload::make('cover_image')
-                    ->image(),
+                    ->image()
+                    ->disk('public')
+                    ->directory('covers'),
                 TextInput::make('status')
                     ->required()
                     ->default('draft'),

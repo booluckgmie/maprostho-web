@@ -181,16 +181,26 @@ final class LegacyImporter
                 Event::updateOrCreate(['legacy_source' => "vanilla.posts.{$row->id}"], [
                     'title' => $row->title, 'slug' => $slug, 'body' => $row->content, 'venue' => $row->venue,
                     'starts_on' => $this->date($row->set_date), 'external_link' => $row->link, 'status' => 'published',
+                    'cover_image' => $this->legacyImage($row->img_one ?? null),
                 ]);
                 $this->counts['events']++;
             } else {
                 Post::updateOrCreate(['legacy_source' => "vanilla.posts.{$row->id}"], [
                     'type' => 'news', 'title' => $row->title, 'slug' => $slug, 'body' => $row->content,
                     'status' => 'published', 'published_at' => $this->date($row->timestamp),
+                    'cover_image' => $this->legacyImage($row->img_one ?? null),
                 ]);
                 $this->counts['posts']++;
             }
         }
+    }
+
+    /** Old uploads were saved in img/post_img/. Only the file name is kept; the files are copied to public/img/post_img/ by hand. */
+    private function legacyImage(?string $file): ?string
+    {
+        $file = trim((string) $file);
+
+        return $file === '' ? null : 'legacy/post_img/'.basename($file);
     }
 
     private function skip(int|string $legacyId, string $reason): void

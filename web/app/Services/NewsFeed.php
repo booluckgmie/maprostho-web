@@ -2,40 +2,23 @@
 
 namespace App\Services;
 
-use App\Models\Event;
 use App\Models\Post;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
-/**
- * What the public "News" shows: published posts, plus events that finished more than Event::NEWS_AFTER_DAYS days ago.
- * Computed when the page is read (nothing is copied or deleted), so an event moves over on its own as time passes.
- * Each item links to its own page: posts to /news/{slug}, former events to /events/{slug}.
- */
+/** What the public "News" shows: published posts only, newest first. Events live on /events, past ones included. */
 class NewsFeed
 {
-    /** @return Collection<int, array{title: string, slug: string, href: string, kind: string, published_at: ?string}> newest first */
+    /** @return Collection<int, array{title: string, slug: string, href: string, kind: string, published_at: ?string}> */
     public static function items(): Collection
     {
-        $posts = Post::published()->get(['title', 'slug', 'published_at'])->map(fn (Post $p) => [
+        return Post::published()->orderByDesc('published_at')->get(['title', 'slug', 'published_at'])->map(fn (Post $p) => [
             'title' => $p->title,
             'slug' => $p->slug,
             'href' => "/news/{$p->slug}",
             'kind' => 'news',
             'published_at' => $p->published_at?->toIso8601String(),
-        ]);
-
-        $events = Event::published()->archived()->get(['title', 'slug', 'starts_on', 'ends_on'])->map(fn (Event $e) => [
-            'title' => $e->title,
-            'slug' => $e->slug,
-            'href' => "/events/{$e->slug}",
-            'kind' => 'event',
-            'published_at' => $e->endedOn()?->toIso8601String(),
-        ]);
-
-        return $posts->concat($events)
-            ->sortByDesc(fn (array $i) => $i['published_at'] ?? '')
-            ->values();
+        ])->values();
     }
 
     public static function paginate(int $perPage, int $page): LengthAwarePaginator

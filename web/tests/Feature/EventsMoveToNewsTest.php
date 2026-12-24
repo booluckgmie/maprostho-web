@@ -32,55 +32,41 @@ test('the events page lists every event, upcoming first, then past ones newest f
     expect($slugs)->toBe(['running', 'soon', 'later', 'recent', 'old']);
 });
 
-test('an event stays in the news feed once it has been over for more than 7 days', function () {
+test('news lists posts only; ended events stay on the events page', function () {
+    makeEvent('ended-long-ago', '2026-01-01');
     makeEvent('upcoming', '2026-12-30');
-    makeEvent('ended-7-days-ago', '2026-12-13');           // one-day event, ended exactly 7 days ago: still listed
-    makeEvent('ended-8-days-ago', '2026-12-12');           // 8 days ago: now news
-    makeEvent('multi-day-recent', '2026-12-10', '2026-12-14'); // ends 6 days ago: still listed
-    makeEvent('multi-day-old', '2026-12-01', '2026-12-03');    // ended long ago: news
-    makeEvent('no-start-date', null);                      // never ages out
-
-    expect(slugsOn('/news', 'posts'))->toBe(['ended-8-days-ago', 'multi-day-old']);
-});
-
-test('draft events never appear on news, and news items link to the right page', function () {
-    makeEvent('old-draft', '2026-11-01', null, 'draft');
-    makeEvent('old-published', '2026-11-01');
     Post::factory()->create(['slug' => 'a-post', 'title' => 'A post', 'status' => 'published', 'published_at' => '2026-12-01 09:00:00']);
 
-    $items = collect(test()->get('/news')->viewData('page')['props']['posts']['data'])->keyBy('slug');
-
-    expect($items->keys()->sort()->values()->all())->toBe(['a-post', 'old-published']);
-    expect($items['old-published']['href'])->toBe('/events/old-published');
-    expect($items['old-published']['kind'])->toBe('event');
-    expect($items['a-post']['href'])->toBe('/news/a-post');
-    expect($items['a-post']['kind'])->toBe('news');
+    expect(slugsOn('/news', 'posts'))->toBe(['a-post']);
+    expect(slugsOn('/events', 'events'))->toBe(['ended-long-ago', 'upcoming']);
 });
 
-test('news is newest first and the home page shows the latest three', function () {
-    makeEvent('older-event', '2026-11-01');                                   // 1 Nov
-    Post::factory()->create(['slug' => 'newer-post', 'status' => 'published', 'published_at' => '2026-12-05 09:00:00']);
-    makeEvent('newest-event', '2026-12-10');                                   // 10 Dec
-    Post::factory()->create(['slug' => 'oldest-post', 'status' => 'published', 'published_at' => '2026-10-01 09:00:00']);
+test('draft events are never shown, and cover images resolve to a public url', function () {
+    Event::factory()->create(['slug' => 'secret', 'status' => 'draft', 'starts_on' => '2027-01-01']);
+    Event::factory()->create(['slug' => 'with-image', 'status' => 'published', 'starts_on' => '2027-01-02', 'cover_image' => 'legacy/post_img/My Event_poster.jpg']);
+    Event::factory()->create(['slug' => 'uploaded', 'status' => 'published', 'starts_on' => '2027-01-03', 'cover_image' => 'covers/a.jpg']);
 
-    $order = fn (array $rows) => collect($rows)->pluck('slug')->all();
+    $rows = collect(test()->get('/events')->viewData('page')['props']['events']['data'])->keyBy('slug');
 
-    expect($order(test()->get('/news')->viewData('page')['props']['posts']['data']))
-        ->toBe(['newest-event', 'newer-post', 'older-event', 'oldest-post']);
-    expect($order(test()->get('/')->viewData('page')['props']['news']))
-        ->toBe(['newest-event', 'newer-post', 'older-event']);
+    expect($rows->keys()->all())->toBe(['with-image', 'uploaded']);
+    expect($rows['with-image']['cover'])->toBe('/img/post_img/My%20Event_poster.jpg');
+    expect($rows['uploaded']['cover'])->toBe('/storage/covers/a.jpg');
+    test()->get('/events/with-image')->assertOk()->assertInertia(fn ($p) => $p->where('cover', '/img/post_img/My%20Event_poster.jpg')->where('event.starts_on', '2027-01-02'));
+    test()->get('/events/secret')->assertNotFound();
 });
 
-test('an old event page is still reachable after it moved to news', function () {
-    makeEvent('moved', '2026-11-01');
+test('the home page shows the latest news posts newest first', function () {
+    Post::factory()->create(['slug' => 'p1', 'status' => 'published', 'published_at' => '2026-12-05 09:00:00']);
+    Post::factory()->create(['slug' => 'p2', 'status' => 'published', 'published_at' => '2026-12-10 09:00:00']);
+    Post::factory()->create(['slug' => 'p0', 'status' => 'published', 'published_at' => '2026-10-01 09:00:00']);
 
-    $this->get('/events/moved')->assertOk();
+    expect(collect(test()->get('/')->viewData('page')['props']['news'])->pluck('slug')->all())->toBe(['p2', 'p1', 'p0']);
 });
 
-it('seeds the 16th AGM events once and lists them under news', function () {
+it('seeds the 16th AGM events once and lists them on the events page', function () {
     $this->seed(\Database\Seeders\AgmEventsSeeder::class);
     $this->seed(\Database\Seeders\AgmEventsSeeder::class);
 
-    expect(\App\Models\Event::count())->toBe(6)
-        ->and(\App\Services\NewsFeed::items()->count())->toBeGreaterThanOrEqual(6);
+    expect(Event::count())->toBe(6)
+        ->and(collect(test()->get('/events')->viewData('page')['props']['events']['data']))->toHaveCount(6);
 });
