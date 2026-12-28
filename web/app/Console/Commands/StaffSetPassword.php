@@ -15,7 +15,7 @@ use Spatie\Permission\Models\Role;
  */
 class StaffSetPassword extends Command
 {
-    protected $signature = 'staff:set-password {email : Staff e-mail address} {--role= : Role to give (default super_admin for a new account)} {--clear-2fa : Remove the authenticator app so 2FA is set up again at next login}';
+    protected $signature = 'staff:set-password {email : Staff e-mail address} {--role= : Role to give (default super_admin for a new account)} {--clear-2fa : Remove the authenticator app so 2FA is set up again at next login} {--password-file= : Read the password from this file instead of the prompt (for cron, where there is no terminal). The file is deleted after it is read}';
 
     protected $description = 'Set or reset a staff password (hidden prompt). Creates a super_admin account if the e-mail does not exist';
 
@@ -43,14 +43,36 @@ class StaffSetPassword extends Command
             return self::FAILURE;
         }
 
-        $password = (string) $this->secret('New password (typing is hidden)');
+        $file = $this->option('password-file');
+        if ($file !== null) {
+            $path = realpath((string) $file);
+            if ($path === false || ! is_file($path)) {
+                $this->error('Password file not found.');
+
+                return self::FAILURE;
+            }
+            foreach ([base_path('public'), dirname(base_path()).'/public_html'] as $dir) {
+                $web = realpath($dir);
+                if ($web !== false && str_starts_with($path, $web.DIRECTORY_SEPARATOR)) {
+                    @unlink($path);
+                    $this->error('The password file was inside a web folder, so it was deleted unread. Put it outside public_html and public, for example in your home folder.');
+
+                    return self::FAILURE;
+                }
+            }
+            $password = rtrim((string) file_get_contents($path), "\r\n");
+            @unlink($path); // single use, whatever happens next
+            $this->line('Password file read and deleted.');
+        } else {
+            $password = (string) $this->secret('New password (typing is hidden)');
+        }
         $check = Validator::make(['password' => $password], ['password' => ['required', Password::defaults()]]);
         if ($check->fails()) {
             $this->error($check->errors()->first('password'));
 
             return self::FAILURE;
         }
-        if ($password !== (string) $this->secret('Type it again')) {
+        if ($file === null && $password !== (string) $this->secret('Type it again')) {
             $this->error('The two entries do not match. Nothing was changed.');
 
             return self::FAILURE;

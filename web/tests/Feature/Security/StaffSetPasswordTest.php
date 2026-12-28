@@ -45,3 +45,22 @@ it('refuses a mismatch, a short password, and turning a member into staff by acc
 
     expect(User::where('email', 'new@example.test')->exists())->toBeFalse();
 });
+
+it('reads the password from a single-use file for cron and deletes it', function () {
+    $f = tempnam(sys_get_temp_dir(), 'pw');
+    file_put_contents($f, "a-long-safe-pass-1\n");
+
+    $this->artisan('staff:set-password', ['email' => 'cron@example.test', '--password-file' => $f])->assertSuccessful();
+
+    expect(file_exists($f))->toBeFalse()
+        ->and(Hash::check('a-long-safe-pass-1', User::where('email', 'cron@example.test')->firstOrFail()->password))->toBeTrue();
+});
+
+it('deletes the file and changes nothing when the password is too short', function () {
+    $f = tempnam(sys_get_temp_dir(), 'pw');
+    file_put_contents($f, 'short');
+
+    $this->artisan('staff:set-password', ['email' => 'cron2@example.test', '--password-file' => $f])->assertFailed();
+
+    expect(file_exists($f))->toBeFalse()->and(User::where('email', 'cron2@example.test')->exists())->toBeFalse();
+});
